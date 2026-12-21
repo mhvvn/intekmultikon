@@ -101,6 +101,8 @@ Perlindungan spam: kolom jebakan tersembunyi (honeypot), batas waktu pengisian m
 1. Vercel → **Add New → Project** → pilih repository ini. Preset **Astro** terdeteksi otomatis.
 2. Isi Environment Variables seperti di `.env.example`.
 3. Deploy. Pasang domain di **Settings → Domains**.
+   - Selama domain belum aktif, isi `SITE_URL` dengan alamat `*.vercel.app`. Pratinjau saat tautan dibagikan, canonical, dan sitemap akan memakai alamat itu, dan semua halaman diberi `noindex`.
+   - Setelah domain aktif, ubah `SITE_URL` menjadi `https://intekmultikon.com` (atau kosongkan), lalu redeploy. `noindex` hilang dengan sendirinya.
 4. Setelah deploy pertama, cek header keamanan dari `vercel.json`:
    ```bash
    curl -sI https://intekmultikon.com | grep -i -E "x-frame|x-content|referrer|permissions"
