@@ -1,0 +1,126 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* Token desain dari canvas Intekmultikon. Pakai nama ini, jangan kode warna langsung. */
+@theme {
+  --font-sans: 'Inter Variable', Inter, -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif;
+
+  --color-navy: #21346e;
+  --color-navy-dark: #18275a;
+  --color-crimson: #c41e3a;
+  --color-crimson-dark: #a3182f;
+  --color-gold: #c5a028;
+  --color-mist: #eef1f7;
+
+  --text-body: 15px;
+  --text-body--line-height: 25px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-body text-navy antialiased;
+  }
+  a {
+    @apply text-inherit no-underline transition-colors;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-gold;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* Kontainer konten: lebar maksimum 1280px dengan jarak samping 24px. */
+@utility wrap {
+  @apply mx-auto box-border w-full max-w-[1280px] px-6;
+}
+
+/* Judul besar yang mengecil di layar sempit. */
+@utility heading-xl {
+  @apply text-[38px] leading-[44px] font-semibold tracking-[-1px] md:text-[64px] md:leading-[70px] md:tracking-[-1.5px];
+}
+@utility heading-lg {
+  @apply text-[32px] leading-10 font-semibold tracking-[-1.2px] md:text-[48px] md:leading-14;
+}
+@utility heading-md {
+  @apply text-[30px] leading-[38px] font-semibold tracking-[-1px] md:text-[40px] md:leading-12;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Isi artikel dari Portable Text (Sanity) atau data cadangan. */
+@layer components {
+  .rich-text {
+    @apply text-[17px] leading-[30px];
+  }
+  .rich-text > p {
+    @apply mb-[18px];
+  }
+  .rich-text > p.lead {
+    @apply text-[19px] leading-8;
+  }
+  .rich-text h2 {
+    @apply mt-10 mb-3 scroll-mt-6 text-[28px] leading-9 font-semibold tracking-[-0.5px];
+  }
+  .rich-text h3 {
+    @apply mt-8 mb-3 text-[21px] leading-8 font-semibold;
+  }
+  .rich-text ul,
+  .rich-text ol {
+    @apply mb-[18px] pl-6;
+  }
+  .rich-text ul {
+    @apply list-disc;
+  }
+  .rich-text ol {
+    @apply list-decimal;
+  }
+  .rich-text li {
+    @apply mb-1.5;
+  }
+  .rich-text a {
+    @apply text-crimson underline underline-offset-2;
+  }
+  .rich-text blockquote {
+    @apply my-[26px] border-l-4 border-crimson py-1 pl-[22px] text-xl leading-8 font-medium;
+  }
+  .rich-text .callout {
+    @apply my-[26px] rounded-[14px] bg-navy px-6 py-[22px] text-white;
+  }
+  .rich-text .callout-label {
+    @apply mb-1.5 text-[13px] font-bold tracking-[.5px] text-gold;
+  }
+  .rich-text .callout p {
+    @apply text-base leading-[26px];
+  }
+  .rich-text table {
+    @apply my-[22px] w-full border-collapse text-[15px];
+  }
+  .rich-text caption {
+    @apply pb-2 text-left text-[13px];
+  }
+  .rich-text th {
+    @apply bg-navy px-3.5 py-3 text-left text-white;
+  }
+  .rich-text td {
+    @apply border-b-2 border-mist px-3.5 py-3 align-top;
+  }
+  .rich-text figure {
+    @apply my-8;
+  }
+  .rich-text figure img {
+    @apply w-full rounded-2xl;
+  }
+  .rich-text figcaption {
+    @apply mt-2 text-sm;
+  }
+}

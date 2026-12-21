@@ -1,0 +1,106 @@
+---
+import { Image } from 'astro:assets';
+import logo from '@/assets/logo/logo-warna.png';
+import { contactEmail, site } from '@/config/site';
+import { getServices } from '@/lib/content';
+import Icon, { type IconName } from './Icon.astro';
+
+const services = await getServices();
+
+const socials: { label: string; href: string; icon: IconName }[] = [
+  { label: 'LinkedIn', href: site.social.linkedin, icon: 'linkedin' as const },
+  { label: 'Instagram', href: site.social.instagram, icon: 'instagram' as const },
+  { label: 'YouTube', href: site.social.youtube, icon: 'youtube' as const },
+  { label: 'Lokasi di peta', href: site.contact.mapsUrl, icon: 'pin' as const },
+].filter((s) => s.href);
+
+const companyLinks = [
+  { label: 'Tentang Kami', href: '/tentang' },
+  { label: 'Tim', href: '/tentang#tim' },
+  { label: 'Proyek', href: '/proyek' },
+  { label: 'Artikel', href: '/artikel' },
+  { label: 'Kontak', href: '/kontak' },
+];
+---
+
+<footer class="bg-mist pt-20">
+  <div class="wrap">
+    <div class="flex flex-wrap gap-10">
+      <div class="flex-[2_1_300px]">
+        <Image
+          src={logo}
+          alt={`${site.name} — ${site.tagline}`}
+          height={92}
+          densities={[1, 2]}
+          class="mb-[18px] block h-[92px] w-auto"
+        />
+        <p class="max-w-[340px]">{site.footerBlurb}</p>
+        <div class="mt-[26px] flex gap-3.5">
+          {socials.map((s) => (
+            <a
+              href={s.href}
+              aria-label={s.label}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="grid size-11 place-items-center rounded-full bg-navy text-white hover:bg-crimson"
+            >
+              <Icon name={s.icon} size={19} />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="flex-[1_1_160px]">
+        <h2 class="mb-[22px] text-[17px] font-semibold">Perusahaan</h2>
+        <div class="-mt-3 mb-[22px] h-[3px] w-7 rounded-[3px] bg-crimson"></div>
+        <ul class="grid gap-3">
+          {companyLinks.map((l) => (
+            <li>
+              <a href={l.href} class="hover:text-crimson">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="flex-[1.3_1_220px]">
+        <h2 class="mb-[22px] text-[17px] font-semibold">Layanan</h2>
+        <div class="-mt-3 mb-[22px] h-[3px] w-7 rounded-[3px] bg-crimson"></div>
+        <ul class="grid gap-3">
+          {services.map((s) => (
+            <li>
+              <a href={`/layanan/${s.slug}`} class="hover:text-crimson">
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="flex-[1.3_1_220px]">
+        <h2 class="mb-[22px] text-[17px] font-semibold">Kontak</h2>
+        <div class="-mt-3 mb-[22px] h-[3px] w-7 rounded-[3px] bg-crimson"></div>
+        <address class="grid gap-3 not-italic">
+          {site.contact.email ? (
+            <a href={`mailto:${site.contact.email}`} class="hover:text-crimson">
+              {site.contact.email}
+            </a>
+          ) : (
+            <span>{contactEmail()}</span>
+          )}
+          <a href={`tel:+${site.contact.whatsapp}`} class="hover:text-crimson">
+            {site.contact.phoneDisplay}
+          </a>
+          <span>{site.contact.address}</span>
+        </address>
+      </div>
+    </div>
+
+    <div class="mt-[60px] flex flex-wrap justify-between gap-x-6 gap-y-3 border-t-2 border-white pt-6 pb-8 text-[13px]">
+      <span>
+        © {new Date().getFullYear()} {site.legalName}
+      </span>
+    </div>
+  </div>
+</footer>

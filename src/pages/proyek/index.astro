@@ -1,0 +1,166 @@
+---
+import Button from '@/components/Button.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import PageHero from '@/components/PageHero.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getProjects, getServices } from '@/lib/content';
+
+const [projects, services] = await Promise.all([getProjects(), getServices()]);
+const years = [...new Set(projects.map((p) => p.year))].sort((a, b) => b - a);
+const categories = [...new Set([...services.map((s) => s.projectCategory), ...projects.map((p) => p.category)])].filter(
+  Boolean,
+);
+const description =
+  'Rekam jejak di kawasan industri, energi terbarukan, wilayah usaha, dan infrastruktur kelistrikan skala menengah hingga besar.';
+
+const chip =
+  'h-10 cursor-pointer rounded-full bg-white px-[18px] text-sm font-medium text-navy hover:bg-navy/10 aria-pressed:bg-navy aria-pressed:text-white';
+const select = 'h-10 cursor-pointer rounded-full bg-white px-4 text-sm font-medium text-navy';
+const label = 'text-[13px] font-semibold';
+---
+
+<BaseLayout title="Proyek" description={description} image={{ photo: 'substation', alt: '' }}>
+  <PageHero
+    slot="hero"
+    image={{ photo: 'substation', alt: '', position: 'center 35%' }}
+    title="Proyek Kami"
+    description={description}
+    breadcrumbs={[{ label: 'Proyek' }]}
+  />
+
+  <section class="wrap pt-20 pb-[100px]">
+    <SectionHeader eyebrow="Portofolio" title="Pengalaman perusahaan & tim" class="mb-7">
+      <span slot="action" aria-live="polite">
+        Menampilkan <span data-count>{projects.length}</span> proyek
+      </span>
+    </SectionHeader>
+
+    <form
+      class="mb-9 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-mist px-5 py-[18px]"
+      aria-label="Filter proyek"
+      data-project-filter
+    >
+      <fieldset class="flex flex-wrap items-center gap-2">
+        <legend class:list={[label, 'float-left mr-1']}>TAHUN</legend>
+        <button type="button" class={chip} aria-pressed="true" data-year="">
+          Semua
+        </button>
+        {years.map((y) => (
+          <button type="button" class={chip} aria-pressed="false" data-year={y}>
+            {y}
+          </button>
+        ))}
+      </fieldset>
+      <label class="flex items-center gap-2">
+        <span class={label}>LAYANAN</span>
+        <select name="layanan" class={select}>
+          <option value="">Semua layanan</option>
+          {categories.map((c) => (
+            <option value={c}>{c}</option>
+          ))}
+        </select>
+      </label>
+      <label class="flex items-center gap-2">
+        <span class={label}>STATUS</span>
+        <select name="status" class={select}>
+          <option value="">Semua status</option>
+          <option value="selesai">Selesai</option>
+          <option value="berjalan">Berjalan</option>
+        </select>
+      </label>
+      <label class="flex items-center gap-2">
+        <span class={label}>SUMBER</span>
+        <select name="sumber" class={select}>
+          <option value="">Perusahaan &amp; tim</option>
+          <option value="perusahaan">Pengalaman perusahaan</option>
+          <option value="tim">Pengalaman tim</option>
+        </select>
+      </label>
+    </form>
+
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))]" data-project-list>
+      {projects.map((p) => (
+        <ProjectCard project={p} variant="grid" />
+      ))}
+    </div>
+    <p class="hidden rounded-2xl bg-mist p-8 text-center" data-empty>
+      Tidak ada proyek yang cocok dengan filter ini.
+      <button type="button" class="ml-1 cursor-pointer font-semibold text-crimson underline" data-reset>
+        Tampilkan semua
+      </button>
+    </p>
+  </section>
+
+  <section class="wrap pb-[100px]">
+    <CtaBanner title="Proyek Anda bisa jadi yang berikutnya" text="Diskusikan kebutuhan teknis Anda dengan tim kami.">
+      <Button href="/kontak" size="sm">
+        Konsultasi Sekarang
+      </Button>
+    </CtaBanner>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-project-filter]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-project]')];
+  const count = document.querySelector('[data-count]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+  if (form) {
+    const yearButtons = [...form.querySelectorAll<HTMLButtonElement>('[data-year]')];
+    const selects = {
+      layanan: form.elements.namedItem('layanan') as HTMLSelectElement,
+      status: form.elements.namedItem('status') as HTMLSelectElement,
+      sumber: form.elements.namedItem('sumber') as HTMLSelectElement,
+    };
+    let year = '';
+
+    const apply = () => {
+      let shown = 0;
+      for (const card of cards) {
+        const match =
+          (!year || card.dataset.year === year) &&
+          (!selects.layanan.value || card.dataset.category === selects.layanan.value) &&
+          (!selects.status.value || card.dataset.status === selects.status.value) &&
+          (!selects.sumber.value || card.dataset.source === selects.sumber.value);
+        card.hidden = !match;
+        if (match) shown++;
+      }
+      if (count) count.textContent = String(shown);
+      empty?.classList.toggle('hidden', shown > 0);
+      yearButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.year === year)));
+
+      // Simpan filter di URL supaya bisa dibagikan.
+      const params = new URLSearchParams();
+      if (year) params.set('tahun', year);
+      for (const [key, el] of Object.entries(selects)) if (el.value) params.set(key, el.value);
+      const query = params.toString();
+      history.replaceState(null, '', query ? `?${query}` : location.pathname);
+    };
+
+    // Pulihkan filter dari URL.
+    const initial = new URLSearchParams(location.search);
+    year = initial.get('tahun') ?? '';
+    for (const [key, el] of Object.entries(selects)) {
+      const value = initial.get(key);
+      if (value && [...el.options].some((o) => o.value === value)) el.value = value;
+    }
+
+    yearButtons.forEach((b) =>
+      b.addEventListener('click', () => {
+        year = b.dataset.year ?? '';
+        apply();
+      }),
+    );
+    Object.values(selects).forEach((el) => el.addEventListener('change', apply));
+    document.querySelector('[data-reset]')?.addEventListener('click', () => {
+      year = '';
+      Object.values(selects).forEach((el) => (el.value = ''));
+      apply();
+    });
+    form.addEventListener('submit', (e) => e.preventDefault());
+    apply();
+  }
+</script>

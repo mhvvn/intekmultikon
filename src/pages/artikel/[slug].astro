@@ -1,0 +1,217 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ArticleCard from '@/components/ArticleCard.astro';
+import Button from '@/components/Button.astro';
+import Img from '@/components/Img.astro';
+import PageHero from '@/components/PageHero.astro';
+import ShareButtons from '@/components/ShareButtons.astro';
+import { site } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getArticles } from '@/lib/content';
+import { formatDate } from '@/lib/format';
+import { renderPortableText } from '@/lib/portable-text';
+import type { Article } from '@/lib/types';
+
+export const getStaticPaths = (async () => {
+  const articles = await getArticles();
+  // Urutan terbaru dulu: "sebelumnya" = lebih lama, "berikutnya" = lebih baru.
+  return articles.map((article, i) => ({
+    params: { slug: article.slug },
+    props: { article, older: articles[i + 1], newer: articles[i - 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { article: a, older, newer } = Astro.props as { article: Article; older?: Article; newer?: Article };
+const articles = await getArticles();
+const related = articles
+  .filter((o) => o.slug !== a.slug)
+  .map((o) => ({ o, score: Number(o.category === a.category) * 2 + o.tags.filter((t) => a.tags.includes(t)).length }))
+  .sort((x, y) => y.score - x.score)
+  .slice(0, 3)
+  .map(({ o }) => o);
+
+const html = renderPortableText(a.body);
+const headings = a.headings ?? [];
+const showUpdated = a.updatedAt && a.updatedAt.slice(0, 10) !== a.publishedAt.slice(0, 10);
+
+const articleJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.title,
+  description: a.excerpt,
+  datePublished: a.publishedAt,
+  ...(a.updatedAt ? { dateModified: a.updatedAt } : {}),
+  author: { '@type': a.author?.role ? 'Person' : 'Organization', name: a.author?.name ?? site.legalName },
+  publisher: { '@type': 'Organization', name: site.legalName },
+  mainEntityOfPage: new URL(`/artikel/${a.slug}`, site.url).href,
+};
+---
+
+<BaseLayout
+  title={a.title}
+  description={a.excerpt}
+  image={a.coverImage}
+  type="article"
+  jsonLd={articleJsonLd}
+  publishedTime={a.publishedAt}
+  modifiedTime={a.updatedAt}
+>
+  <PageHero
+    slot="hero"
+    image={{ ...a.coverImage, position: 'center 35%' }}
+    title={a.category}
+    titleTag="p"
+    breadcrumbs={[{ label: 'Artikel', href: '/artikel' }, { label: a.category }]}
+  />
+
+  <section class="wrap max-w-[1092px] pt-[60px]">
+    <span class="inline-block rounded-full bg-mist px-3.5 py-1 text-[13px] font-semibold text-crimson">
+      {a.category}
+    </span>
+    <h1 class="heading-lg mt-4 mb-5">{a.title}</h1>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+      {a.author && (
+        <span class="flex items-center gap-2.5 font-semibold">
+          <span aria-hidden="true" class="grid size-10 place-items-center rounded-full bg-navy text-sm text-white">
+            {a.author.initials}
+          </span>
+          {a.author.name}
+        </span>
+      )}
+      <time datetime={a.publishedAt}>{formatDate(a.publishedAt)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{a.readingMinutes} menit baca</span>
+      {showUpdated && (
+        <>
+          <span aria-hidden="true">·</span>
+          <span>Diperbarui {formatDate(a.updatedAt!)}</span>
+        </>
+      )}
+    </div>
+    <Img
+      image={a.coverImage}
+      class="mt-8 block aspect-[21/9] w-full rounded-[20px] object-cover"
+      sizes="(min-width: 1092px) 1044px, 100vw"
+      eager
+    />
+  </section>
+
+  <section class="wrap pt-[50px] pb-[60px]">
+    <div
+      class:list={[
+        'grid items-start justify-center gap-16',
+        headings.length > 1 && 'lg:grid-cols-[240px_minmax(0,740px)]',
+      ]}
+    >
+      {headings.length > 1 && (
+        <nav aria-label="Daftar isi" class="border-l-[3px] border-navy pl-[18px] lg:sticky lg:top-6">
+          <div class="mb-2.5 text-xs font-semibold tracking-[.6px]">DAFTAR ISI</div>
+          <ol class="grid gap-2.5 text-sm leading-[21px]">
+            {headings.map((h) => (
+              <li>
+                <a href={`#${h.id}`} class="hover:text-crimson" data-toc-link>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+      <article class="max-w-[740px] min-w-0">
+        <div class="rich-text" set:html={html} />
+
+        <div class="mt-9 flex flex-wrap items-center justify-between gap-4 border-y-2 border-mist py-[18px]">
+          <div class="flex flex-wrap gap-2">
+            {a.tags.map((t) => (
+              <a
+                href={`/artikel?q=${encodeURIComponent(t)}#cari`}
+                class="rounded-full bg-mist px-3 py-[3px] text-[13px] font-medium hover:bg-navy hover:text-white"
+              >
+                #{t}
+              </a>
+            ))}
+          </div>
+          <ShareButtons title={a.title} />
+        </div>
+
+        {a.author?.bio && (
+          <div class="mt-7 flex items-start gap-[18px] rounded-2xl bg-mist p-6">
+            <span
+              aria-hidden="true"
+              class="grid size-16 shrink-0 place-items-center rounded-full bg-navy text-xl font-semibold text-white"
+            >
+              {a.author.initials}
+            </span>
+            <div>
+              <div class="text-[13px] font-semibold text-crimson">PENULIS</div>
+              <div class="text-[17px] font-semibold">{a.author.name}</div>
+              <div class="text-sm leading-[22px]">{a.author.bio}</div>
+            </div>
+          </div>
+        )}
+
+        {a.relatedService && (
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-5 rounded-2xl bg-navy px-7 py-[26px] text-white">
+            <div>
+              <div class="text-[13px] font-bold text-gold">LAYANAN TERKAIT</div>
+              <div class="text-[19px] font-semibold">{a.relatedService.title}</div>
+            </div>
+            <Button href={`/layanan/${a.relatedService.slug}`} class="h-[46px] px-6">
+              Pelajari Layanan →
+            </Button>
+          </div>
+        )}
+
+        <nav aria-label="Artikel sebelumnya dan berikutnya" class="mt-7 grid gap-4 sm:grid-cols-2">
+          {older ? (
+            <a href={`/artikel/${older.slug}`} class="rounded-xl bg-mist p-[18px] hover:bg-navy/10">
+              <div class="text-[13px]">← Sebelumnya</div>
+              <div class="leading-[22px] font-semibold">{older.title}</div>
+            </a>
+          ) : (
+            <span />
+          )}
+          {newer && (
+            <a href={`/artikel/${newer.slug}`} class="rounded-xl bg-mist p-[18px] text-right hover:bg-navy/10">
+              <div class="text-[13px]">Berikutnya →</div>
+              <div class="leading-[22px] font-semibold">{newer.title}</div>
+            </a>
+          )}
+        </nav>
+      </article>
+    </div>
+  </section>
+
+  {related.length > 0 && (
+    <section class="wrap pt-[30px] pb-[100px]">
+      <h2 class="heading-md mb-7">Artikel terkait</h2>
+      <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
+        {related.map((r) => (
+          <ArticleCard article={r} variant="related" />
+        ))}
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<script>
+  // Tandai bagian yang sedang dibaca di daftar isi.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+  if (links.length && 'IntersectionObserver' in window) {
+    const byId = new Map(links.map((l) => [l.hash.slice(1), l]));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          links.forEach((l) => l.classList.remove('font-semibold'));
+          byId.get(entry.target.id)?.classList.add('font-semibold');
+        }
+      },
+      { rootMargin: '0px 0px -70% 0px' },
+    );
+    byId.forEach((_, id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+</script>

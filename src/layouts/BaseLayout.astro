@@ -1,0 +1,109 @@
+---
+import '@/styles/global.css';
+import { getImage } from 'astro:assets';
+import SiteFooter from '@/components/SiteFooter.astro';
+import { contactEmail, site } from '@/config/site';
+import { photos } from '@/data/images';
+import type { SiteImage } from '@/lib/types';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Gambar pratinjau saat tautan dibagikan. Bawaan: foto menara. */
+  image?: SiteImage;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  /** Data terstruktur tambahan (JSON-LD) untuk halaman ini. */
+  jsonLd?: Record<string, unknown>;
+  /** Sembunyikan footer, mis. untuk halaman 404. */
+  bare?: boolean;
+  publishedTime?: string;
+  modifiedTime?: string;
+}
+
+const {
+  title,
+  description = site.description,
+  image,
+  type = 'website',
+  noindex = false,
+  jsonLd,
+  bare = false,
+  publishedTime,
+  modifiedTime,
+} = Astro.props;
+
+const fullTitle = title === site.name ? title : `${title} — ${site.name}`;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
+
+async function ogImageUrl(img?: SiteImage): Promise<string> {
+  if (img?.url) return img.url;
+  const photo = photos[img?.photo ?? 'tower'];
+  const optimized = await getImage({ src: photo, width: 1200, format: 'jpg' });
+  return new URL(optimized.src, site.url).href;
+}
+const ogImage = await ogImageUrl(image);
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: site.legalName,
+  alternateName: site.name,
+  url: site.url,
+  logo: new URL('/assets/logo/favicon.png', site.url).href,
+  description: site.description,
+  telephone: site.contact.phoneDisplay,
+  ...(site.contact.email ? { email: contactEmail() } : {}),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Ruko Buana Central Park, Town House Lexington No 31-32, Tembesi',
+    addressLocality: 'Kota Batam',
+    addressRegion: 'Kepulauan Riau',
+    addressCountry: 'ID',
+  },
+  areaServed: 'ID',
+};
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#21346E" />
+    <link rel="icon" type="image/png" href="/assets/logo/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/logo/favicon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {publishedTime && <meta property="article:published_time" content={publishedTime} />}
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
+    <script type="application/ld+json" set:html={JSON.stringify(organization)} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  </head>
+  <body>
+    <a
+      href="#konten"
+      class="sr-only z-50 rounded-full bg-crimson px-5 py-3 font-semibold text-white focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+    >
+      Langsung ke konten
+    </a>
+    <slot name="hero" />
+    <main id="konten">
+      <slot />
+    </main>
+    {!bare && <SiteFooter />}
+  </body>
+</html>

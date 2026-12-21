@@ -1,0 +1,18 @@
+---
+/** Kotak ajakan (CTA) navy dengan garis emas. Tombol diisi lewat slot. */
+interface Props {
+  title: string;
+  text?: string;
+  class?: string;
+}
+const { title, text, class: className } = Astro.props;
+---
+
+<div class:list={['rounded-[30px] bg-navy px-8 py-16 text-center text-white', className]}>
+  <div class="mx-auto mb-6 h-1 w-12 rounded bg-gold"></div>
+  <h2 class="heading-lg mb-3">{title}</h2>
+  {text && <p class="mx-auto mb-7 max-w-[680px]">{text}</p>}
+  <div class="flex flex-wrap justify-center gap-3">
+    <slot />
+  </div>
+</div>

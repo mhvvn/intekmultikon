@@ -1,0 +1,50 @@
+---
+import { site } from '@/config/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const url = new URL(Astro.url.pathname, site.url).href;
+const linkedin = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`;
+const whatsapp = `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`;
+const button =
+  'grid size-10 cursor-pointer place-items-center rounded-full border-0 bg-mist text-navy hover:bg-navy hover:text-white';
+---
+
+<div class="flex items-center gap-2" data-share>
+  <span class="text-[13px]">Bagikan</span>
+  <a href={linkedin} target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke LinkedIn" class={button}>
+    <Icon name="linkedin" size={18} />
+  </a>
+  <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Bagikan ke WhatsApp" class={button}>
+    <Icon name="whatsapp" size={18} strokeWidth={2} />
+  </a>
+  <button type="button" aria-label="Salin tautan" class={button} data-copy={url}>
+    <Icon name="link" size={18} strokeWidth={2} />
+  </button>
+  <span class="sr-only text-[13px] text-crimson" role="status" data-copied></span>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-share]').forEach((box) => {
+    const button = box.querySelector<HTMLButtonElement>('[data-copy]');
+    const status = box.querySelector<HTMLElement>('[data-copied]');
+    button?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? location.href);
+        if (status) {
+          status.textContent = 'Tautan disalin';
+          status.classList.remove('sr-only');
+          setTimeout(() => {
+            status.textContent = '';
+            status.classList.add('sr-only');
+          }, 2500);
+        }
+      } catch {
+        prompt('Salin tautan ini:', button.dataset.copy ?? location.href);
+      }
+    });
+  });
+</script>

@@ -1,0 +1,16 @@
+---
+/** Label pil merah di atas judul bagian, mis. "LAYANAN KAMI". */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span
+  class:list={[
+    'inline-block rounded-full bg-crimson px-5 py-[7px] text-sm leading-5 font-medium text-white uppercase',
+    className,
+  ]}
+>
+  <slot />
+</span>

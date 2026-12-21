@@ -1,0 +1,36 @@
+---
+/** Tombol berbentuk pil. Selalu berupa tautan (<a>). */
+interface Props {
+  href: string;
+  variant?: 'crimson' | 'navy' | 'white' | 'outline';
+  size?: 'md' | 'sm';
+  block?: boolean;
+  external?: boolean;
+  class?: string;
+}
+
+const { href, variant = 'crimson', size = 'md', block = false, external = false, class: className } = Astro.props;
+
+const variants = {
+  crimson: 'bg-crimson text-white hover:bg-crimson-dark',
+  navy: 'bg-navy text-white hover:bg-navy-dark',
+  white: 'bg-white text-navy hover:bg-mist',
+  outline: 'border-[1.5px] border-white text-white hover:bg-white hover:text-navy',
+};
+const sizes = { md: 'h-12 px-[30px]', sm: 'h-11 px-[26px]' };
+---
+
+<a
+  href={href}
+  class:list={[
+    'items-center justify-center gap-2.5 rounded-full font-semibold whitespace-nowrap transition-colors',
+    block ? 'flex w-full' : 'inline-flex',
+    variants[variant],
+    sizes[size],
+    className,
+  ]}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+>
+  <slot />
+</a>

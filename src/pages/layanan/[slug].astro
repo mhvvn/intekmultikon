@@ -1,0 +1,179 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Button from '@/components/Button.astro';
+import CheckList from '@/components/CheckList.astro';
+import Eyebrow from '@/components/Eyebrow.astro';
+import PageHero from '@/components/PageHero.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import { site, whatsappUrl } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getProjectsForService, getServices } from '@/lib/content';
+import type { Service } from '@/lib/types';
+
+export const getStaticPaths = (async () => {
+  const services = await getServices();
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}) satisfies GetStaticPaths;
+
+const { service: s } = Astro.props as { service: Service };
+const [services, related] = await Promise.all([getServices(), getProjectsForService(s.slug)]);
+const others = services.filter((o) => o.slug !== s.slug);
+const heroImage = s.heroImage ?? { photo: 'solar' as const, alt: '' };
+const pad = (n: number) => String(n).padStart(2, '0');
+
+const faqJsonLd = s.faq?.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: s.faq.map((f) => ({
+        '@type': 'Question',
+        name: f.question,
+        acceptedAnswer: { '@type': 'Answer', text: f.answer },
+      })),
+    }
+  : undefined;
+---
+
+<BaseLayout title={s.title} description={s.heroDescription} image={heroImage} jsonLd={faqJsonLd}>
+  <PageHero
+    slot="hero"
+    image={{ ...heroImage, position: heroImage.position ?? 'center 35%' }}
+    title={s.title}
+    description={s.heroDescription}
+    breadcrumbs={[{ label: 'Layanan', href: '/layanan' }, { label: s.title }]}
+  />
+
+  <section class="wrap pt-[90px] pb-10">
+    <div class="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div>
+        <Eyebrow>Layanan {pad(s.order)}</Eyebrow>
+        <h2 class="heading-lg mt-[18px] mb-5 md:text-[44px] md:leading-[52px]">{s.headline ?? s.title}</h2>
+        <p class="mb-4">{s.intro ?? s.summary}</p>
+        {s.whenNeeded?.length ? (
+          <>
+            <h3 class="mt-9 mb-3.5 text-xl leading-7 font-semibold">Kapan Anda membutuhkan layanan ini</h3>
+            <CheckList items={s.whenNeeded} />
+          </>
+        ) : null}
+      </div>
+      <aside class="rounded-2xl bg-navy px-7 py-[30px] text-white">
+        <div class="mb-3.5 h-[3px] w-8 bg-gold"></div>
+        <h3 class="mb-[18px] text-xl leading-7 font-semibold">Ringkasan Layanan</h3>
+        <dl class="grid gap-3.5">
+          {[
+            ['Keluaran', s.deliverables],
+            ['Acuan', s.references ?? site.standards.join(', ')],
+            ['Durasi', s.duration],
+          ]
+            .filter(([, v]) => v)
+            .map(([label, value]) => (
+              <div>
+                <dt class="text-[13px] font-semibold text-gold uppercase">{label}</dt>
+                <dd class="mt-0.5">{value}</dd>
+              </div>
+            ))}
+        </dl>
+        <Button href="/kontak" block class="mt-[26px]">
+          Minta Penawaran
+        </Button>
+        <Button
+          href={whatsappUrl(`Halo Intekmultikon, saya tertarik dengan layanan ${s.title}.`)}
+          variant="white"
+          block
+          external
+          class="mt-2.5"
+        >
+          Konsultasi via WhatsApp
+        </Button>
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap pt-[70px] pb-10">
+    <h2 class="heading-md mb-8">Ruang lingkup</h2>
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
+      {s.scope.map((item, i) => (
+        <div class="flex items-start gap-4 rounded-xl bg-mist p-[22px]">
+          <span class="grid size-10 shrink-0 place-items-center rounded-[10px] bg-navy text-sm font-semibold text-white">
+            {pad(i + 1)}
+          </span>
+          <div>
+            <div class="font-semibold">{item.title}</div>
+            {item.description && <div class="text-sm leading-[22px]">{item.description}</div>}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  {s.process?.length ? (
+    <section class="mx-2.5 mt-[70px] rounded-[20px] bg-navy py-20 text-white">
+      <div class="wrap">
+        <Eyebrow class="font-semibold">Alur Kerja</Eyebrow>
+        <h2 class="heading-md mt-[18px] mb-10">Lima tahap menuju laporan final</h2>
+        <ol class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
+          {s.process.map((step, i) => (
+            <li class="border-t-[3px] border-gold pt-[18px]">
+              <div class="text-[13px] font-semibold text-gold">TAHAP {i + 1}</div>
+              <div class="mt-1 mb-1.5 text-lg leading-[26px] font-semibold">{step.title}</div>
+              <div class="text-sm leading-[22px]">{step.description}</div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ) : null}
+
+  {related.length ? (
+    <section class="wrap pt-[90px] pb-[30px]">
+      <div class="mb-9 flex flex-wrap items-end justify-between gap-6">
+        <h2 class="heading-md">Proyek terkait</h2>
+        <Button href="/proyek" variant="navy" class="font-medium">
+          Lihat Semua Proyek
+        </Button>
+      </div>
+      <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
+        {related.map((p) => (
+          <ProjectCard project={p} variant="tile" />
+        ))}
+      </div>
+    </section>
+  ) : null}
+
+  {s.faq?.length ? (
+    <section class="wrap max-w-[900px] pt-[70px] pb-[30px]">
+      <h2 class="heading-md mb-6">Pertanyaan umum</h2>
+      {s.faq.map((f, i) => (
+        <details class="group border-b-2 border-mist py-[18px]" open={i === 0}>
+          <summary class="flex cursor-pointer list-none justify-between gap-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
+            {f.question}
+            <span aria-hidden="true" class="text-crimson group-open:hidden">
+              +
+            </span>
+            <span aria-hidden="true" class="hidden text-crimson group-open:inline">
+              −
+            </span>
+          </summary>
+          <p class="mt-2.5">{f.answer}</p>
+        </details>
+      ))}
+    </section>
+  ) : null}
+
+  <section class="wrap pt-[70px] pb-[100px]">
+    <h2 class="mb-5 text-2xl leading-8 font-semibold">Layanan lainnya</h2>
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
+      {others.map((o) => (
+        <a
+          href={`/layanan/${o.slug}`}
+          class="flex items-center justify-between rounded-xl bg-navy px-6 py-[22px] font-semibold text-white hover:bg-navy-dark"
+        >
+          {o.title}
+          <span aria-hidden="true" class="text-gold">
+            →
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

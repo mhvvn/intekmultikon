@@ -1,0 +1,194 @@
+---
+import ArticleCard from '@/components/ArticleCard.astro';
+import Button from '@/components/Button.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Eyebrow from '@/components/Eyebrow.astro';
+import Icon from '@/components/Icon.astro';
+import Img from '@/components/Img.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import SiteNav from '@/components/SiteNav.astro';
+import { site, whatsappUrl } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getArticles, getProjects, getServices } from '@/lib/content';
+
+const [services, projects, articles] = await Promise.all([getServices(), getProjects(), getArticles()]);
+const featuredProjects = (
+  projects.filter((p) => p.featured).length ? projects.filter((p) => p.featured) : projects
+).slice(0, 3);
+const latestArticles = articles.slice(0, 3);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<BaseLayout title="Beranda" description={site.description}>
+  <header slot="hero" class="relative flex min-h-[640px] flex-col overflow-hidden bg-navy text-white md:min-h-[800px]">
+    <Img
+      image={{ photo: 'tower', alt: 'Menara transmisi listrik saat senja', position: 'center 30%' }}
+      class="absolute inset-0 size-full object-cover"
+      eager
+    />
+    <div aria-hidden="true" class="absolute inset-0 bg-navy/62"></div>
+    <SiteNav />
+    <div class="relative mt-auto flex flex-wrap items-end gap-x-20 gap-y-8 px-[clamp(24px,5vw,70px)] pb-14 md:pb-[72px]">
+      <h1 class="heading-xl flex-[1_1_520px] uppercase">Engineering Solutions. Powering a Sustainable Future.</h1>
+      <div class="flex-[1_1_380px]">
+        <p class="mb-[22px] max-w-[500px]">
+          Konsultan teknik ketenagalistrikan dari studi kelayakan hingga pengawasan konstruksi, berbasis standar PUIL,
+          SNI, IEC, dan IEEE.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <Button href="/kontak">Konsultasi Sekarang</Button>
+          <Button href="/layanan" variant="outline" class="font-medium">
+            Lihat Layanan
+          </Button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tentang -->
+  <section class="wrap pt-[90px] pb-10 text-center">
+    <Eyebrow class="normal-case">Tentang Kami</Eyebrow>
+    <h2 class="heading-xl mx-auto mt-[22px] mb-[26px] max-w-[860px]">
+      Konsultan Keteknikan untuk Infrastruktur Energi Indonesia
+    </h2>
+    <p class="mx-auto mb-4 max-w-[850px]">
+      {site.legalName} ({site.name}) adalah perusahaan konsultan teknik ketenagalistrikan yang berbasis di Batam. Kami
+      mendampingi klien dari tahap studi kelayakan, perencanaan sistem tenaga listrik, mitigasi, hingga pengawasan
+      konstruksi untuk kawasan industri, fasilitas energi terbarukan, dan wilayah usaha ketenagalistrikan.
+    </p>
+    <ul class="mt-[26px] mb-[30px] flex flex-wrap justify-center gap-2.5" aria-label="Standar acuan">
+      {site.standards.map((s) => (
+        <li class="rounded-full bg-mist px-[18px] py-1.5 text-sm font-semibold">{s}</li>
+      ))}
+    </ul>
+    <Button href="/tentang" variant="navy" class="font-medium">
+      Selengkapnya →
+    </Button>
+  </section>
+
+  <!-- Galeri -->
+  <section class="wrap pt-[60px] pb-[100px]" aria-label="Galeri">
+    <div class="flex flex-wrap items-start gap-5">
+      <Img
+        image={{ photo: 'towerTall', alt: 'Menara transmisi' }}
+        class="aspect-[305/367] min-w-0 flex-[1_1_220px] rounded-lg object-cover sm:mt-10"
+        sizes="(min-width: 1280px) 305px, (min-width: 640px) 50vw, 100vw"
+      />
+      <Img
+        image={{ photo: 'solar', alt: 'Panel surya' }}
+        class="aspect-[305/367] min-w-0 flex-[1_1_220px] rounded-lg object-cover"
+        sizes="(min-width: 1280px) 305px, (min-width: 640px) 50vw, 100vw"
+      />
+      <Img
+        image={{ photo: 'switchgear', alt: 'Panel dan switchgear' }}
+        class="aspect-[305/367] min-w-0 flex-[1_1_220px] rounded-lg object-cover sm:mt-10"
+        sizes="(min-width: 1280px) 305px, (min-width: 640px) 50vw, 100vw"
+      />
+      <Img
+        image={{ photo: 'substation', alt: 'Gardu induk tegangan tinggi', position: '45% 50%' }}
+        class="aspect-[305/367] min-w-0 flex-[1_1_220px] rounded-lg object-cover"
+        sizes="(min-width: 1280px) 305px, (min-width: 640px) 50vw, 100vw"
+      />
+    </div>
+  </section>
+
+  <!-- Layanan -->
+  <section class="mx-2.5 rounded-[20px] bg-navy pt-20 pb-[90px] text-white">
+    <div class="mx-auto mb-14 max-w-[900px] px-6 text-center">
+      <Eyebrow class="font-semibold">Layanan Kami</Eyebrow>
+      <h2 class="heading-lg mt-[22px] mb-[26px]">
+        Solusi teknis ketenagalistrikan yang menyeluruh, dari kajian awal hingga serah terima.
+      </h2>
+      <Button href="/layanan">Lihat Semua Layanan</Button>
+    </div>
+    <ul
+      class="no-scrollbar flex snap-x gap-5 overflow-x-auto pr-6 pl-[max(24px,calc((100%-1280px)/2+24px))]"
+      aria-label="Daftar layanan"
+    >
+      {services.map((s) => (
+        <li class="flex-[0_0_302px] snap-start">
+          <a href={`/layanan/${s.slug}`} class="group block overflow-hidden rounded-xl bg-white text-navy">
+            <div class="flex h-[302px] flex-col justify-between p-[26px]">
+              <div class="flex justify-between">
+                <div class="grid size-14 place-items-center rounded-[14px] bg-navy text-gold">
+                  <Icon name={s.icon} size={28} strokeWidth={1.7} />
+                </div>
+                <span class="text-[28px] leading-8 font-bold text-crimson">{pad(s.order)}</span>
+              </div>
+              <ul class="text-[13.5px] leading-[22px]">
+                {s.highlights.map((h) => (
+                  <li>— {h}</li>
+                ))}
+              </ul>
+            </div>
+            <div class="bg-crimson px-6 py-[22px] text-base leading-[22px] font-semibold text-white group-hover:bg-crimson-dark">
+              {s.title} ↗
+            </div>
+          </a>
+        </li>
+      ))}
+      <li class="flex-[0_0_302px] snap-start">
+        <a href="/kontak" class="group relative block overflow-hidden rounded-xl bg-navy text-white">
+          <div class="relative flex h-[302px] flex-col justify-between p-[26px]">
+            <Img
+              image={{ photo: 'towerTall', alt: '' }}
+              class="absolute inset-0 size-full object-cover"
+              sizes="302px"
+            />
+            <div aria-hidden="true" class="absolute inset-0 bg-navy/66"></div>
+            <span class="relative text-sm font-bold tracking-[1px] text-gold">KONSULTASI</span>
+            <span class="relative text-[22px] leading-[30px] font-semibold">
+              Butuh layanan khusus untuk proyek Anda?
+            </span>
+          </div>
+          <div class="relative bg-crimson px-6 py-[22px] text-base leading-[22px] font-semibold group-hover:bg-crimson-dark">
+            Diskusikan dengan tim ahli ↗
+          </div>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Proyek -->
+  <section class="wrap pt-[100px] pb-5">
+    <SectionHeader eyebrow="Proyek Kami" title="Proyek Unggulan" class="mb-[50px]">
+      <Button slot="action" href="/proyek" variant="navy" class="font-medium">
+        Lihat Semua Proyek
+      </Button>
+    </SectionHeader>
+    <div class="flex flex-wrap gap-5">
+      {featuredProjects.map((p) => (
+        <ProjectCard project={p} variant="feature" />
+      ))}
+    </div>
+  </section>
+
+  <!-- Artikel -->
+  <section class="wrap pt-[100px] pb-5">
+    <SectionHeader eyebrow="Artikel Kami" title="Insight & Artikel Terbaru" class="mb-[50px]">
+      <Button slot="action" href="/artikel" variant="navy" class="font-medium">
+        Lihat Semua
+      </Button>
+    </SectionHeader>
+    <div class="flex flex-wrap gap-5">
+      {latestArticles.map((a) => (
+        <ArticleCard article={a} variant="home" />
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap py-[100px]">
+    <CtaBanner
+      title="Mari Diskusikan Proyek Anda Berikutnya"
+      text="Baik studi kelayakan, perencanaan sistem, mitigasi, maupun pengawasan konstruksi, tim ahli kami siap membantu menemukan solusi teknis yang tepat."
+    >
+      <Button href="/kontak" variant="white" size="sm" class="font-medium">
+        Hubungi Kami
+      </Button>
+      <Button href={whatsappUrl()} size="sm" external>
+        Konsultasi via WhatsApp
+      </Button>
+    </CtaBanner>
+  </section>
+</BaseLayout>

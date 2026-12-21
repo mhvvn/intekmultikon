@@ -1,0 +1,6 @@
+dist
+.vercel
+.astro
+node_modules
+package-lock.json
+sanity-seed.ndjson

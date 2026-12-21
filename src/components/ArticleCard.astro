@@ -1,0 +1,58 @@
+---
+/**
+ * Kartu artikel.
+ * - home: kartu di Beranda (tanggal lengkap)
+ * - grid: kartu daftar di halaman Artikel (dengan ringkasan, bisa difilter)
+ * - related: kartu "Artikel terkait"
+ */
+import { formatDateLong, formatDateShort } from '@/lib/format';
+import type { Article } from '@/lib/types';
+import Img from './Img.astro';
+
+interface Props {
+  article: Article;
+  variant?: 'home' | 'grid' | 'related';
+}
+
+const { article: a, variant = 'grid' } = Astro.props;
+const href = `/artikel/${a.slug}`;
+const ratio = variant === 'home' ? 'aspect-[413/310]' : 'aspect-[16/10]';
+const searchText = [a.title, a.excerpt, a.category, ...a.tags].join(' ').toLowerCase();
+---
+
+<a
+  href={href}
+  class:list={['group block min-w-0', variant === 'home' && 'flex-[1_1_320px]']}
+  data-article={variant === 'grid' ? '' : undefined}
+  data-category={variant === 'grid' ? a.category : undefined}
+  data-search={variant === 'grid' ? searchText : undefined}
+>
+  <div class:list={['relative overflow-hidden rounded-[10px] bg-navy', ratio]}>
+    <Img
+      image={a.coverImage}
+      alt=""
+      class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
+      sizes="(min-width: 1024px) 413px, 100vw"
+      widths={[480, 800, 1200]}
+    />
+    <span class="absolute top-4 left-4 rounded-full bg-white px-3 py-1 text-[12.5px] leading-[18px] font-semibold text-crimson">
+      {a.category}
+    </span>
+  </div>
+  {variant === 'home' ? (
+    <>
+      <div class="mt-[22px] mb-2">{formatDateLong(a.publishedAt)}</div>
+      <h3 class="mb-3 text-[17px] leading-[26px] font-semibold group-hover:text-crimson">{a.title}</h3>
+      <span class="text-base font-medium">Baca Selengkapnya →</span>
+    </>
+  ) : (
+    <>
+      <div class="mt-4 mb-1.5 text-sm">
+        {formatDateShort(a.publishedAt)}
+        {variant === 'grid' && ` · ${a.readingMinutes} menit`}
+      </div>
+      <h3 class="mb-2 text-lg leading-[26px] font-semibold group-hover:text-crimson">{a.title}</h3>
+      {variant === 'grid' && <p class="text-sm leading-[22px]">{a.excerpt}</p>}
+    </>
+  )}
+</a>

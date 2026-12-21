@@ -1,0 +1,178 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Button from '@/components/Button.astro';
+import CheckList from '@/components/CheckList.astro';
+import Img from '@/components/Img.astro';
+import PageHero from '@/components/PageHero.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+import ShareButtons from '@/components/ShareButtons.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getProjects } from '@/lib/content';
+import { statusLabel } from '@/lib/format';
+import type { Project } from '@/lib/types';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, prev: projects[i - 1], next: projects[i + 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { project: p, prev, next } = Astro.props as { project: Project; prev?: Project; next?: Project };
+const projects = await getProjects();
+const others = projects
+  .filter((o) => o.slug !== p.slug)
+  .sort((a, b) => Number(b.category === p.category) - Number(a.category === p.category))
+  .slice(0, 3);
+const heroImage = p.heroImage ?? { photo: 'tower' as const, alt: '', position: 'center 35%' };
+
+const meta = [
+  ['Klien', p.client],
+  ['Tahun', String(p.year)],
+  ['Layanan', p.category],
+  ['Lokasi', p.location],
+  ['Status', statusLabel[p.status]],
+].filter((m): m is [string, string] => Boolean(m[1]));
+const hasStory = Boolean(p.background || p.scope?.length || p.result);
+---
+
+<BaseLayout title={p.title} description={p.summary} image={heroImage}>
+  <PageHero
+    slot="hero"
+    image={heroImage}
+    title={p.title}
+    description={p.summary}
+    breadcrumbs={[{ label: 'Proyek', href: '/proyek' }, { label: p.title }]}
+  />
+
+  <section class="wrap pt-[30px]">
+    <dl
+      class="grid grid-cols-2 overflow-hidden rounded-2xl bg-navy text-white md:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]"
+      style={`--n: ${meta.length}`}
+    >
+      {meta.map(([label, value]) => (
+        <div class="border-r border-b border-gold/60 px-6 py-[22px] md:border-b-0 md:last:border-r-0">
+          <dt class="text-xs font-semibold tracking-[.6px] text-gold uppercase">{label}</dt>
+          <dd class="mt-1 font-semibold">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="wrap pt-[70px] pb-[60px]">
+    <div class="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <article>
+        {p.draftNote && <p class="mb-7 border-l-[3px] border-crimson bg-mist px-4 py-3 text-sm">{p.draftNote}</p>}
+        {hasStory ? (
+          <>
+            {p.background && (
+              <>
+                <h2 class="mb-3.5 text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
+                  Latar belakang
+                </h2>
+                <p class="mb-8">{p.background}</p>
+              </>
+            )}
+            {p.scope?.length ? (
+              <>
+                <h2 class="mb-3.5 text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
+                  Lingkup pekerjaan
+                </h2>
+                <CheckList items={p.scope} class="mb-8" />
+              </>
+            ) : null}
+            {p.gallery?.length ? (
+              <div class="mb-8 grid grid-cols-2 gap-4">
+                {p.gallery.map((img) => (
+                  <Img
+                    image={img}
+                    class="block aspect-[4/3] w-full rounded-xl object-cover"
+                    sizes="(min-width: 1024px) 400px, 50vw"
+                    widths={[400, 800]}
+                  />
+                ))}
+              </div>
+            ) : null}
+            {p.result && (
+              <>
+                <h2 class="mb-3.5 text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
+                  Hasil
+                </h2>
+                <div class="rounded-2xl bg-navy p-7 text-white">
+                  <div class="mb-3 h-[3px] w-8 bg-gold" />
+                  <p class="text-[19px] leading-[30px] font-medium">{p.result}</p>
+                </div>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <h2 class="mb-3.5 text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
+              Ringkasan
+            </h2>
+            <p class="mb-4">{p.summary}</p>
+            <p class="border-l-[3px] border-crimson bg-mist px-4 py-3 text-sm">
+              Studi kasus lengkap proyek ini sedang disiapkan.
+            </p>
+          </>
+        )}
+      </article>
+
+      <aside class="flex flex-col gap-4">
+        {p.services?.length ? (
+          <div class="rounded-2xl bg-mist p-[26px]">
+            <h3 class="mb-3 text-lg font-semibold">Layanan yang digunakan</h3>
+            <div class="grid gap-2">
+              {p.services.map((s) => (
+                <a
+                  href={`/layanan/${s.slug}`}
+                  class="flex items-center justify-between rounded-[10px] bg-navy px-4 py-3.5 font-semibold text-white hover:bg-navy-dark"
+                >
+                  {s.title}
+                  <span aria-hidden="true" class="text-gold">
+                    →
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        ) : null}
+        <div class="rounded-2xl bg-navy p-[26px] text-white">
+          <h3 class="mb-2 text-lg font-semibold">Punya kebutuhan serupa?</h3>
+          <p class="mb-[18px] text-sm leading-[22px]">Konsultasikan rencana proyek Anda dengan tim kami.</p>
+          <Button href="/kontak" block class="h-[46px]">
+            Konsultasi Sekarang
+          </Button>
+        </div>
+        <ShareButtons title={p.title} />
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap pt-[30px] pb-[100px]">
+    <nav
+      aria-label="Proyek sebelumnya dan berikutnya"
+      class="mb-[60px] flex flex-wrap items-center justify-between gap-4 border-y-2 border-mist py-5"
+    >
+      {prev ? (
+        <a href={`/proyek/${prev.slug}`} class="font-medium hover:text-crimson">
+          ← {prev.title}
+        </a>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <a href={`/proyek/${next.slug}`} class="font-medium hover:text-crimson">
+          {next.title} →
+        </a>
+      )}
+    </nav>
+    <h2 class="heading-md mb-7">Proyek lainnya</h2>
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
+      {others.map((o) => (
+        <ProjectCard project={o} variant="compact" />
+      ))}
+    </div>
+  </section>
+</BaseLayout>

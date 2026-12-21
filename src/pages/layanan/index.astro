@@ -1,0 +1,91 @@
+---
+import Button from '@/components/Button.astro';
+import CheckList from '@/components/CheckList.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import { whatsappUrl } from '@/config/site';
+import { generalProcess } from '@/data/services';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getServices } from '@/lib/content';
+
+const services = await getServices();
+const description =
+  'Empat layanan inti ketenagalistrikan, dari kajian awal hingga serah terima, berbasis standar PUIL, SNI, IEC, dan IEEE.';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<BaseLayout title="Layanan" description={description} image={{ photo: 'switchgear', alt: '' }}>
+  <PageHero
+    slot="hero"
+    image={{ photo: 'switchgear', alt: '', position: 'center 35%' }}
+    title="Layanan Kami"
+    description={description}
+    breadcrumbs={[{ label: 'Layanan' }]}
+  />
+
+  <section class="wrap pt-[100px] pb-5">
+    <SectionHeader
+      eyebrow="Layanan Inti"
+      title="Solusi teknis yang menyeluruh untuk setiap tahap proyek"
+      text="Pilih layanan sesuai kebutuhan, atau gabungkan beberapa layanan dalam satu penugasan."
+      align="center"
+      class="mb-14"
+    />
+    <div class="flex flex-col gap-6">
+      {services.map((s) => (
+        <article class="grid overflow-hidden rounded-2xl bg-mist md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div class="flex flex-col gap-4 bg-navy px-[34px] py-9 text-white">
+            <div class="flex items-center justify-between">
+              <span class="text-[40px] leading-11 font-bold text-gold">{pad(s.order)}</span>
+              <span class="rounded-full bg-crimson px-3 py-[5px] text-[13px] font-semibold">{s.tag}</span>
+            </div>
+            <h3 class="text-[26px] leading-[34px] font-semibold">{s.title}</h3>
+            <p>{s.summary}</p>
+            <Button href={`/layanan/${s.slug}`} size="sm" class="mt-auto self-start px-6">
+              Detail Layanan →
+            </Button>
+          </div>
+          <div class="px-[34px] py-9">
+            <div class="mb-4 text-[13px] font-semibold tracking-[.6px] uppercase">Ruang Lingkup</div>
+            <CheckList items={s.scope.map((i) => i.title)} columns={2} />
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="mx-2.5 mt-20 rounded-[20px] bg-navy py-[90px] text-white">
+    <div class="wrap">
+      <SectionHeader
+        eyebrow="Alur Kerja"
+        title="Metodologi terstruktur dari kick-off hingga serah terima"
+        align="center"
+        class="mb-14 [&_span]:font-semibold"
+      />
+      <ol class="grid gap-5 md:grid-cols-5">
+        {generalProcess.map((step, i) => (
+          <li class="rounded-xl bg-white px-[22px] py-[26px] text-navy">
+            <div class="grid size-11 place-items-center rounded-full bg-gold font-bold">{i + 1}</div>
+            <h3 class="mt-[18px] mb-1.5 text-lg leading-[26px] font-semibold">{step.title}</h3>
+            <p class="text-sm leading-[22px]">{step.description}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap py-[100px]">
+    <CtaBanner
+      title="Belum yakin layanan mana yang tepat?"
+      text="Konsultasikan kondisi proyek Anda, kami bantu merumuskan lingkup kerja yang sesuai."
+    >
+      <Button href="/kontak" variant="white" size="sm" class="font-medium">
+        Hubungi Kami
+      </Button>
+      <Button href={whatsappUrl()} size="sm" external>
+        Konsultasi via WhatsApp
+      </Button>
+    </CtaBanner>
+  </section>
+</BaseLayout>

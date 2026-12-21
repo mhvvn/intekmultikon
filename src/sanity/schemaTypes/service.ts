@@ -1,0 +1,158 @@
+import { defineArrayMember, defineField, defineType } from 'sanity';
+
+export const service = defineType({
+  name: 'service',
+  title: 'Layanan',
+  type: 'document',
+  groups: [
+    { name: 'utama', title: 'Utama', default: true },
+    { name: 'detail', title: 'Halaman detail' },
+  ],
+  fields: [
+    defineField({
+      name: 'title',
+      title: 'Nama layanan',
+      type: 'string',
+      group: 'utama',
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'slug',
+      title: 'Alamat (slug)',
+      type: 'slug',
+      group: 'utama',
+      options: { source: 'title', maxLength: 80 },
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'order',
+      title: 'Urutan',
+      type: 'number',
+      group: 'utama',
+      validation: (r) => r.required().integer().min(1),
+    }),
+    defineField({ name: 'tag', title: 'Label kartu', description: 'Mis. "Kajian".', type: 'string', group: 'utama' }),
+    defineField({
+      name: 'projectCategory',
+      title: 'Kategori proyek terkait',
+      description: 'Nama kategori di filter Proyek, mis. "Studi Kelayakan".',
+      type: 'string',
+      group: 'utama',
+      validation: (r) => r.required(),
+    }),
+    defineField({
+      name: 'icon',
+      title: 'Ikon',
+      type: 'string',
+      group: 'utama',
+      options: {
+        list: [
+          { title: 'Grafik', value: 'chart' },
+          { title: 'Petir', value: 'bolt' },
+          { title: 'Perisai', value: 'shield' },
+          { title: 'Bangunan', value: 'building' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'chart',
+    }),
+    defineField({
+      name: 'summary',
+      title: 'Ringkasan',
+      description: 'Tampil di halaman Layanan.',
+      type: 'text',
+      rows: 3,
+      group: 'utama',
+      validation: (r) => r.required().max(320),
+    }),
+    defineField({
+      name: 'heroDescription',
+      title: 'Deskripsi singkat (hero & SEO)',
+      type: 'text',
+      rows: 2,
+      group: 'utama',
+      validation: (r) => r.required().max(180),
+    }),
+    defineField({
+      name: 'highlights',
+      title: 'Tiga poin di kartu Beranda',
+      type: 'array',
+      of: [{ type: 'string' }],
+      group: 'utama',
+      validation: (r) => r.max(3),
+    }),
+    defineField({
+      name: 'scope',
+      title: 'Ruang lingkup',
+      type: 'array',
+      group: 'utama',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'scopeItem',
+          fields: [
+            defineField({ name: 'title', title: 'Butir', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'description', title: 'Penjelasan singkat', type: 'string' }),
+          ],
+          preview: { select: { title: 'title', subtitle: 'description' } },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'heroImage',
+      title: 'Foto latar',
+      type: 'image',
+      group: 'utama',
+      options: { hotspot: true },
+      fields: [defineField({ name: 'alt', title: 'Teks alternatif', type: 'string' })],
+    }),
+    defineField({ name: 'headline', title: 'Judul pembuka', type: 'string', group: 'detail' }),
+    defineField({ name: 'intro', title: 'Paragraf pembuka', type: 'text', rows: 4, group: 'detail' }),
+    defineField({
+      name: 'whenNeeded',
+      title: 'Kapan layanan ini dibutuhkan',
+      type: 'array',
+      of: [{ type: 'string' }],
+      group: 'detail',
+    }),
+    defineField({ name: 'deliverables', title: 'Keluaran', type: 'string', group: 'detail' }),
+    defineField({ name: 'references', title: 'Acuan', type: 'string', group: 'detail' }),
+    defineField({ name: 'duration', title: 'Durasi', type: 'string', group: 'detail' }),
+    defineField({
+      name: 'process',
+      title: 'Alur kerja',
+      type: 'array',
+      group: 'detail',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'step',
+          fields: [
+            defineField({ name: 'title', title: 'Tahap', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'description', title: 'Penjelasan', type: 'string' }),
+          ],
+          preview: { select: { title: 'title', subtitle: 'description' } },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'faq',
+      title: 'Pertanyaan umum',
+      type: 'array',
+      group: 'detail',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'faqItem',
+          fields: [
+            defineField({ name: 'question', title: 'Pertanyaan', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'answer', title: 'Jawaban', type: 'text', rows: 3, validation: (r) => r.required() }),
+          ],
+          preview: { select: { title: 'question', subtitle: 'answer' } },
+        }),
+      ],
+    }),
+  ],
+  orderings: [{ title: 'Urutan', name: 'orderAsc', by: [{ field: 'order', direction: 'asc' }] }],
+  preview: { select: { title: 'title', subtitle: 'tag', media: 'heroImage' } },
+});
