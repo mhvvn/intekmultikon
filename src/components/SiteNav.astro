@@ -8,9 +8,13 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 ---
 
+<!-- Pengganti ruang navigasi, karena navigasinya menempel (fixed) di atas layar. -->
+<div aria-hidden="true" class="h-[92px] shrink-0"></div>
+
 <nav
-  class="relative z-20 flex items-center justify-between gap-4 px-[clamp(24px,5vw,70px)] py-[18px]"
+  class="fixed inset-x-0 top-0 z-50 flex items-center justify-between gap-4 px-[clamp(24px,5vw,70px)] py-[18px] transition-[background-color,box-shadow,padding] duration-300 data-scrolled:bg-navy data-scrolled:py-2.5 data-scrolled:shadow-lg"
   aria-label="Navigasi utama"
+  data-site-nav
 >
   <div class="flex items-center gap-9">
     <a href="/" class="block shrink-0">
@@ -69,7 +73,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
   <div
     id="menu-ponsel"
     hidden
-    class="absolute inset-x-4 top-full rounded-2xl bg-white p-3 text-navy shadow-2xl lg:hidden"
+    class="absolute inset-x-4 top-full max-h-[calc(100dvh-100px)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-3 text-navy shadow-2xl lg:hidden"
   >
     <ul class="grid">
       {site.nav.map((item) => (
@@ -97,6 +101,14 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
 </nav>
 
 <script>
+  // Beri latar navy setelah halaman digulir, supaya menu tetap terbaca di atas konten.
+  const nav = document.querySelector<HTMLElement>('[data-site-nav]');
+  if (nav) {
+    const update = () => nav.toggleAttribute('data-scrolled', window.scrollY > 8);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+  }
+
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const panel = document.getElementById('menu-ponsel');
 

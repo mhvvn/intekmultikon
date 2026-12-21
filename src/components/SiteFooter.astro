@@ -11,7 +11,6 @@ const socials: { label: string; href: string; icon: IconName }[] = [
   { label: 'LinkedIn', href: site.social.linkedin, icon: 'linkedin' as const },
   { label: 'Instagram', href: site.social.instagram, icon: 'instagram' as const },
   { label: 'YouTube', href: site.social.youtube, icon: 'youtube' as const },
-  { label: 'Lokasi di peta', href: site.contact.mapsUrl, icon: 'pin' as const },
 ].filter((s) => s.href);
 
 const companyLinks = [
@@ -35,19 +34,21 @@ const companyLinks = [
           class="mb-[18px] block h-[92px] w-auto"
         />
         <p class="max-w-[340px]">{site.footerBlurb}</p>
-        <div class="mt-[26px] flex gap-3.5">
-          {socials.map((s) => (
-            <a
-              href={s.href}
-              aria-label={s.label}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="grid size-11 place-items-center rounded-full bg-navy text-white hover:bg-crimson"
-            >
-              <Icon name={s.icon} size={19} />
-            </a>
-          ))}
-        </div>
+        {socials.length > 0 && (
+          <div class="mt-[26px] flex gap-3.5">
+            {socials.map((s) => (
+              <a
+                href={s.href}
+                aria-label={s.label}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="grid size-11 place-items-center rounded-full bg-navy text-white hover:bg-crimson"
+              >
+                <Icon name={s.icon} size={19} />
+              </a>
+            ))}
+          </div>
+        )}
       </div>
 
       <div class="flex-[1_1_160px]">
