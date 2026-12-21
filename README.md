@@ -63,3 +63,10 @@ Lalu buka http://localhost:3000.
 - **Menu di ponsel:** di Beranda menu disembunyikan, di halaman lain menu turun menjadi dua baris. Perlu tombol menu (hamburger).
 - **Panel admin** tidak ikut di-deploy karena butuh backend dan login. Tautan ke admin diarahkan ke Beranda.
 - Data bertanda `[EMAIL RESMI]`, `[Nomor menunggu dokumen]`, dan artikel bertanda `[Contoh]` masih placeholder.
+
+## Membuat ulang halaman dari canvas
+Kalau desain di canvas berubah, unduh file `project/*.dc.html` dari canvas ke sebuah folder, lalu jalankan:
+```bash
+node tools/build-from-canvas.mjs <folder-canvas> <folder-aset> .
+```
+Skrip ini hanya menulis ulang sembilan file halaman. `vercel.json`, aset, `404.html`, dan file lain tidak disentuh. Foto dan logo dipetakan dari ID upload canvas ke `assets/` di bagian `BLOBS` pada skrip.
