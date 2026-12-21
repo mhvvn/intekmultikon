@@ -1,0 +1,56 @@
+---
+/**
+ * Menampilkan SiteImage: foto lokal dioptimasi Astro (WebP, beberapa ukuran),
+ * atau gambar dari CDN Sanity yang sudah dioptimasi di sisi Sanity.
+ */
+import { Image } from 'astro:assets';
+import { photos } from '@/data/images';
+import type { SiteImage } from '@/lib/types';
+
+interface Props {
+  image: SiteImage;
+  class?: string;
+  sizes?: string;
+  widths?: number[];
+  /** Untuk gambar di atas lipatan (hero): dimuat segera. */
+  eager?: boolean;
+  /** Ganti alt bawaan, mis. "" untuk gambar dekoratif. */
+  alt?: string;
+}
+
+const {
+  image,
+  class: className,
+  sizes = '100vw',
+  widths = [480, 800, 1200, 1600, 2000],
+  eager = false,
+  alt,
+} = Astro.props;
+
+const altText = alt ?? image.alt;
+const style = image.position ? `object-position: ${image.position}` : undefined;
+const local = image.photo ? photos[image.photo] : undefined;
+const usableWidths = local ? widths.filter((w) => w <= local.width) : [];
+---
+
+{local ? (
+  <Image
+    src={local}
+    alt={altText}
+    widths={usableWidths.length ? usableWidths : [local.width]}
+    sizes={sizes}
+    class={className}
+    style={style}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+  />
+) : image.url ? (
+  <img
+    src={image.url}
+    alt={altText}
+    class={className}
+    style={style}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+  />
+) : null}

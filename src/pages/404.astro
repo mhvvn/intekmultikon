@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import logo from '@/assets/logo/logo-putih.png';
+import Button from '@/components/Button.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Halaman tidak ditemukan" noindex bare>
+  <div class="grid min-h-screen place-items-center bg-navy p-6 text-center text-white">
+    <div>
+      <a href="/" class="inline-block">
+        <Image src={logo} alt="Intekmultikon" height={56} densities={[1, 2]} class="mx-auto mb-10 h-14 w-auto" />
+      </a>
+      <div class="mx-auto mb-6 h-1 w-12 rounded bg-gold"></div>
+      <h1 class="mb-3 text-[clamp(32px,5vw,48px)] leading-[1.15] font-semibold tracking-[-1px]">
+        Halaman tidak ditemukan
+      </h1>
+      <p class="mb-8 text-base leading-[26px]">Alamat yang Anda buka tidak ada atau sudah dipindahkan.</p>
+      <Button href="/">Kembali ke Beranda</Button>
+    </div>
+  </div>
+</BaseLayout>

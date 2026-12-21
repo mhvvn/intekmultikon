@@ -1,3 +1,19 @@
-node_modules
-.vercel
+# dependensi
+node_modules/
+
+# hasil build
+dist/
+.vercel/
+.astro/
+
+# variabel lingkungan (rahasia)
+.env
+.env.*
+!.env.example
+
+# sistem & editor
 .DS_Store
+Thumbs.db
+*.log
+
+sanity-seed.ndjson

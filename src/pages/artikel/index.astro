@@ -1,0 +1,293 @@
+---
+import ArticleCard from '@/components/ArticleCard.astro';
+import Button from '@/components/Button.astro';
+import Icon from '@/components/Icon.astro';
+import Img from '@/components/Img.astro';
+import PageHero from '@/components/PageHero.astro';
+import { articleCategories } from '@/data/articles';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getArticles } from '@/lib/content';
+import { formatDate } from '@/lib/format';
+
+const articles = await getArticles();
+const featured = articles.find((a) => a.featured) ?? articles[0];
+const rest = articles.filter((a) => a !== featured);
+const picks = articles.slice(0, 4);
+const categories = [...new Set([...articleCategories, ...articles.map((a) => a.category)])].filter((c) =>
+  articles.some((a) => a.category === c),
+);
+const tags = [...new Set(articles.flatMap((a) => a.tags))].sort();
+const description = 'Regulasi, energi terbarukan, sistem tenaga listrik, dan kabar terbaru dari tim Intekmultikon.';
+
+const tab =
+  'h-[42px] cursor-pointer rounded-full bg-mist px-[18px] text-sm font-medium whitespace-nowrap text-navy hover:bg-navy/10 aria-selected:bg-navy aria-selected:text-white';
+---
+
+<BaseLayout title="Artikel" description={description} image={{ photo: 'solar', alt: '' }}>
+  <PageHero
+    slot="hero"
+    image={{ photo: 'solar', alt: '', position: 'center 35%' }}
+    title="Insight & Artikel"
+    description={description}
+    breadcrumbs={[{ label: 'Artikel' }]}
+  />
+
+  <section class="wrap pt-[50px]">
+    <form role="search" class="mb-[22px] flex max-w-[640px] gap-2.5" data-article-search>
+      <label class="flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-full bg-mist px-5">
+        <Icon name="search" />
+        <input
+          id="cari"
+          type="search"
+          name="q"
+          aria-label="Cari artikel"
+          placeholder="Cari artikel, misalnya IUPTLU atau arc flash"
+          class="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-navy outline-0 placeholder:text-navy/60"
+        />
+      </label>
+      <button
+        type="submit"
+        class="h-[52px] cursor-pointer rounded-full bg-navy px-7 font-medium text-white hover:bg-navy-dark"
+      >
+        Cari
+      </button>
+    </form>
+    <div role="tablist" aria-label="Kategori artikel" class="no-scrollbar flex gap-2 overflow-x-auto sm:flex-wrap">
+      <button type="button" role="tab" class={tab} aria-selected="true" data-category="">
+        Semua
+      </button>
+      {categories.map((c) => (
+        <button type="button" role="tab" class={tab} aria-selected="false" data-category={c}>
+          {c}
+        </button>
+      ))}
+    </div>
+  </section>
+
+  {featured && (
+    <section class="wrap pt-10" data-featured>
+      <a
+        href={`/artikel/${featured.slug}`}
+        class="group grid overflow-hidden rounded-[20px] bg-navy text-white lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+      >
+        <Img
+          image={featured.coverImage}
+          class="block size-full min-h-[260px] object-cover lg:min-h-[360px]"
+          sizes="(min-width: 1024px) 720px, 100vw"
+        />
+        <div class="flex flex-col justify-center gap-3.5 px-9 py-10">
+          <div class="flex flex-wrap gap-2">
+            <span class="rounded-full bg-crimson px-3 py-1 text-[12.5px] font-bold">ARTIKEL UTAMA</span>
+            <span class="rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-crimson">
+              {featured.category}
+            </span>
+          </div>
+          <h2 class="text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
+            {featured.title}
+          </h2>
+          <p>{featured.excerpt}</p>
+          <div class="text-sm">
+            {featured.author?.name ?? 'Tim Intekmultikon'} · {formatDate(featured.publishedAt)} ·{' '}
+            {featured.readingMinutes} menit baca
+          </div>
+          <span class="font-semibold text-gold group-hover:underline">Baca Selengkapnya →</span>
+        </div>
+      </a>
+    </section>
+  )}
+
+  <section class="wrap pt-[60px] pb-[100px]">
+    <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div>
+        <h2 class="mb-6 text-[28px] leading-9 font-semibold" data-list-title>
+          Artikel terbaru
+        </h2>
+        <div
+          class="grid gap-x-5 gap-y-7 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]"
+          data-article-list
+        >
+          {rest.map((a) => (
+            <ArticleCard article={a} variant="grid" />
+          ))}
+          {featured && (
+            <div hidden data-featured-card>
+              <ArticleCard article={featured} variant="grid" />
+            </div>
+          )}
+        </div>
+        <p class="hidden rounded-2xl bg-mist p-8 text-center" data-empty>
+          Tidak ada artikel yang cocok.
+          <button type="button" class="ml-1 cursor-pointer font-semibold text-crimson underline" data-reset>
+            Tampilkan semua
+          </button>
+        </p>
+        <nav aria-label="Halaman artikel" class="mt-12 flex flex-wrap items-center gap-2" data-pagination></nav>
+      </div>
+
+      <aside class="flex flex-col gap-[22px]">
+        <div class="rounded-2xl bg-mist p-6">
+          <h3 class="mb-3.5 text-lg font-semibold">Pilihan redaksi</h3>
+          <ol class="grid gap-3.5">
+            {picks.map((a, i) => (
+              <li class="flex gap-3.5">
+                <span class="text-[22px] leading-[26px] font-bold text-crimson">{i + 1}</span>
+                <a href={`/artikel/${a.slug}`} class="leading-[22px] font-medium hover:text-crimson">
+                  {a.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {tags.length > 0 && (
+          <div class="rounded-2xl bg-mist p-6">
+            <h3 class="mb-3.5 text-lg font-semibold">Tag</h3>
+            <div class="flex flex-wrap gap-2">
+              {tags.map((t) => (
+                <a
+                  href={`/artikel?q=${encodeURIComponent(t)}#cari`}
+                  class="rounded-full bg-white px-3 py-[3px] text-[13px] font-medium hover:bg-navy hover:text-white"
+                  data-tag={t}
+                >
+                  #{t}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+        <div class="rounded-2xl bg-navy p-[26px] text-white">
+          <div class="mb-3 h-[3px] w-8 bg-gold"></div>
+          <h3 class="mb-2 text-lg font-semibold">Punya pertanyaan teknis?</h3>
+          <p class="mb-[18px] text-sm leading-[22px]">Diskusikan langsung dengan tenaga ahli kami.</p>
+          <Button href="/kontak" size="sm" block>
+            Konsultasi Gratis
+          </Button>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const PER_PAGE = 6;
+  const form = document.querySelector<HTMLFormElement>('[data-article-search]');
+  const input = form?.querySelector<HTMLInputElement>('input[name="q"]');
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"][data-category]')];
+  const featuredSection = document.querySelector<HTMLElement>('[data-featured]');
+  const featuredCard = document.querySelector<HTMLElement>('[data-featured-card]');
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-article]')];
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+  const pager = document.querySelector<HTMLElement>('[data-pagination]');
+  const listTitle = document.querySelector<HTMLElement>('[data-list-title]');
+
+  let category = '';
+  let query = '';
+  let page = 1;
+
+  const pagerButton = (
+    label: string,
+    target: number,
+    opts: { current?: boolean; aria?: string; disabled?: boolean } = {},
+  ) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.className =
+      'size-[42px] cursor-pointer rounded-full text-sm font-medium disabled:cursor-default disabled:opacity-40 ' +
+      (opts.current ? 'bg-navy text-white' : 'bg-mist text-navy hover:bg-navy/10');
+    if (opts.current) b.setAttribute('aria-current', 'page');
+    if (opts.aria) b.setAttribute('aria-label', opts.aria);
+    b.disabled = Boolean(opts.disabled);
+    b.addEventListener('click', () => {
+      page = target;
+      render();
+      listTitle?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return b;
+  };
+
+  const render = () => {
+    const filtering = Boolean(category || query);
+    // Saat memfilter, artikel utama ikut dicari di daftar.
+    if (featuredSection) featuredSection.hidden = filtering;
+    if (featuredCard) featuredCard.hidden = !filtering;
+    if (featuredCard) featuredCard.style.display = filtering ? 'contents' : '';
+
+    const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const matches = cards.filter((card) => {
+      const inFeatured = featuredCard?.contains(card);
+      if (inFeatured && !filtering) return false;
+      const okCategory = !category || card.dataset.category === category;
+      const text = card.dataset.search ?? '';
+      return okCategory && terms.every((t) => text.includes(t));
+    });
+
+    const pages = Math.max(1, Math.ceil(matches.length / PER_PAGE));
+    page = Math.min(page, pages);
+    const visible = new Set(matches.slice((page - 1) * PER_PAGE, page * PER_PAGE));
+    cards.forEach((c) => (c.hidden = !visible.has(c)));
+
+    empty?.classList.toggle('hidden', matches.length > 0);
+    if (listTitle) listTitle.textContent = filtering ? `Hasil (${matches.length})` : 'Artikel terbaru';
+    tabs.forEach((t) => t.setAttribute('aria-selected', String((t.dataset.category ?? '') === category)));
+
+    if (pager) {
+      pager.replaceChildren();
+      if (pages > 1) {
+        pager.append(pagerButton('←', page - 1, { aria: 'Halaman sebelumnya', disabled: page === 1 }));
+        for (let i = 1; i <= pages; i++) pager.append(pagerButton(String(i), i, { current: i === page }));
+        pager.append(pagerButton('→', page + 1, { aria: 'Halaman berikutnya', disabled: page === pages }));
+      }
+    }
+
+    const params = new URLSearchParams();
+    if (query) params.set('q', query);
+    if (category) params.set('kategori', category);
+    if (page > 1) params.set('hal', String(page));
+    const qs = params.toString();
+    history.replaceState(null, '', (qs ? `?${qs}` : location.pathname) + location.hash);
+  };
+
+  const initial = new URLSearchParams(location.search);
+  query = initial.get('q') ?? '';
+  category = initial.get('kategori') ?? '';
+  if (!tabs.some((t) => t.dataset.category === category)) category = '';
+  page = Number(initial.get('hal')) || 1;
+  if (input) input.value = query;
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    query = input?.value.trim() ?? '';
+    page = 1;
+    render();
+  });
+  input?.addEventListener('search', () => {
+    query = input.value.trim();
+    page = 1;
+    render();
+  });
+  tabs.forEach((t) =>
+    t.addEventListener('click', () => {
+      category = t.dataset.category ?? '';
+      page = 1;
+      render();
+    }),
+  );
+  document.querySelectorAll<HTMLAnchorElement>('[data-tag]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      query = a.dataset.tag ?? '';
+      if (input) input.value = query;
+      page = 1;
+      render();
+      input?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }),
+  );
+  document.querySelector('[data-reset]')?.addEventListener('click', () => {
+    query = '';
+    category = '';
+    page = 1;
+    if (input) input.value = '';
+    render();
+  });
+  render();
+</script>

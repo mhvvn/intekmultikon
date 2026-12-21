@@ -1,0 +1,181 @@
+---
+import Button from '@/components/Button.astro';
+import CtaBanner from '@/components/CtaBanner.astro';
+import Eyebrow from '@/components/Eyebrow.astro';
+import Img from '@/components/Img.astro';
+import PageHero from '@/components/PageHero.astro';
+import SectionHeader from '@/components/SectionHeader.astro';
+import { site } from '@/config/site';
+import { advantages, legal, missions, team, values, vision } from '@/data/company';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+
+const description =
+  'Konsultan teknik ketenagalistrikan yang terpercaya, inovatif, dan berdampak nyata bagi pembangunan infrastruktur energi Indonesia.';
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+<BaseLayout title="Tentang Kami" description={description}>
+  <PageHero
+    slot="hero"
+    image={{ photo: 'tower', alt: '', position: 'center 35%' }}
+    title="Tentang Kami"
+    description={description}
+    breadcrumbs={[{ label: 'Tentang Kami' }]}
+  />
+
+  <!-- Profil -->
+  <section class="wrap py-[100px]">
+    <div class="flex flex-wrap items-center gap-x-16 gap-y-12">
+      <div class="flex-[1_1_460px]">
+        <Eyebrow>Profil Perusahaan</Eyebrow>
+        <h2 class="heading-lg mt-[18px] mb-[22px]">Konsultan keteknikan untuk infrastruktur energi Indonesia</h2>
+        <p class="mb-4">
+          {site.legalName} ({site.name}) adalah perusahaan konsultan teknik ketenagalistrikan yang berbasis di Batam,
+          Kepulauan Riau. Kami mendampingi klien dari tahap studi kelayakan, perencanaan sistem tenaga listrik,
+          mitigasi, hingga pengawasan konstruksi.
+        </p>
+        <p class="mb-[26px]">
+          Klien kami mencakup kawasan industri, fasilitas energi terbarukan, pemegang wilayah usaha ketenagalistrikan,
+          dan instansi pemerintah daerah.
+        </p>
+        <ul class="flex flex-wrap gap-2.5" aria-label="Standar acuan">
+          {site.standards.map((s) => (
+            <li class="rounded-full bg-mist px-[18px] py-1.5 text-sm font-semibold">{s}</li>
+          ))}
+        </ul>
+      </div>
+      <div class="relative flex-[1_1_420px]">
+        <Img
+          image={{ photo: 'towerTall', alt: 'Menara transmisi listrik' }}
+          class="block aspect-[5/4] w-full rounded-[20px] object-cover"
+          sizes="(min-width: 1024px) 600px, 100vw"
+        />
+        <div class="absolute bottom-5 left-5 max-w-[280px] rounded-[14px] bg-navy px-[22px] py-[18px] text-white">
+          <div class="mb-2.5 h-[3px] w-8 bg-gold"></div>
+          <div class="text-base font-semibold">Berbasis di Batam</div>
+          <div class="text-sm leading-[22px]">
+            Melayani proyek di Kepulauan Riau, Sumatra, dan wilayah lain di Indonesia.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visi & misi -->
+  <section class="mx-2.5 rounded-[20px] bg-navy py-[90px] text-white">
+    <div class="wrap flex flex-wrap gap-x-20 gap-y-12">
+      <div class="flex-[1_1_420px]">
+        <Eyebrow class="font-semibold">Visi</Eyebrow>
+        <p class="mt-[22px] text-[26px] leading-[38px] font-semibold tracking-[-0.5px] md:text-[30px] md:leading-[42px]">
+          {vision}
+        </p>
+      </div>
+      <div class="flex-[1_1_480px]">
+        <Eyebrow class="font-semibold">Misi</Eyebrow>
+        <ol class="mt-[22px]">
+          {missions.map((m, i) => (
+            <li class="flex gap-5 border-b border-gold py-[18px]">
+              <span class="shrink-0 text-2xl leading-7 font-bold text-gold">{pad(i + 1)}</span>
+              <span>{m}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nilai -->
+  <section class="wrap pt-[100px] pb-10">
+    <SectionHeader
+      eyebrow="Nilai Perusahaan"
+      title="Empat nilai yang kami pegang di setiap penugasan"
+      align="center"
+      class="mb-[50px]"
+    />
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+      {values.map((v) => (
+        <div class="rounded-xl bg-navy px-[26px] py-[30px] text-white">
+          <div class="grid size-[52px] place-items-center rounded-[14px] bg-gold text-xl font-bold text-navy">
+            {v.title[0]}
+          </div>
+          <h3 class="mt-[22px] mb-2 text-xl leading-7 font-semibold">{v.title}</h3>
+          <p>{v.description}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Keunggulan -->
+  <section class="wrap pt-20 pb-10">
+    <SectionHeader eyebrow="Keunggulan" title="Mengapa memilih kami" class="mb-11">
+      <Button slot="action" href="/layanan" variant="navy" class="font-medium">
+        Lihat Layanan
+      </Button>
+    </SectionHeader>
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))]">
+      {advantages.map((a, i) => (
+        <div class="rounded-xl bg-mist px-[26px] py-7">
+          <span class="text-[28px] leading-8 font-bold text-crimson">{pad(i + 1)}</span>
+          <h3 class="mt-3.5 mb-2 text-lg leading-[26px] font-semibold">{a.title}</h3>
+          <p>{a.description}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Tim -->
+  <section id="tim" class="wrap scroll-mt-6 pt-20 pb-10">
+    <SectionHeader
+      eyebrow="Struktur Organisasi & Tim"
+      title="Tim profesional yang ramping dan responsif"
+      text="Perusahaan dikelola oleh tim berpengalaman di bidang teknik ketenagalistrikan dan manajemen proyek, dengan struktur yang berorientasi pada kualitas layanan."
+      align="center"
+      class="mb-[50px]"
+    />
+    <ul class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))]">
+      {team.map((m) => (
+        <li class="flex items-center gap-[18px] rounded-xl bg-mist p-[22px]">
+          <div
+            aria-hidden="true"
+            class="grid size-[72px] shrink-0 place-items-center rounded-full bg-navy text-[22px] font-semibold text-white"
+          >
+            {m.initials}
+          </div>
+          <div class="min-w-0">
+            <div class="text-[13px] leading-5 font-semibold tracking-[.4px] text-crimson uppercase">{m.role}</div>
+            <div class="my-0.5 text-[17px] leading-[25px] font-semibold">{m.name}</div>
+            <div class="text-sm leading-[22px]">{m.focus}</div>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-[18px] text-[13px]">Foto anggota tim ditambahkan setelah tersedia. Untuk sementara memakai inisial.</p>
+  </section>
+
+  <!-- Legalitas -->
+  <section class="wrap pt-20 pb-10">
+    <h2 class="mb-6 text-[28px] leading-9 font-semibold">Legalitas &amp; Sertifikasi</h2>
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(230px,1fr))]">
+      {legal.map((l) => (
+        <div class="rounded-xl bg-mist p-[22px]">
+          <div class="font-semibold">{l.title}</div>
+          <div class="text-sm">{l.number}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap pt-20 pb-[100px]">
+    <CtaBanner
+      title="Bekerja sama dengan tim kami"
+      text="Ceritakan kebutuhan proyek Anda, tim ahli kami akan menghubungi Anda dalam satu hari kerja."
+    >
+      <Button href="/kontak" variant="white" size="sm" class="font-medium">
+        Hubungi Kami
+      </Button>
+      <Button href="/proyek" size="sm">
+        Lihat Proyek
+      </Button>
+    </CtaBanner>
+  </section>
+</BaseLayout>

@@ -1,0 +1,347 @@
+---
+import Button from '@/components/Button.astro';
+import Eyebrow from '@/components/Eyebrow.astro';
+import Icon from '@/components/Icon.astro';
+import PageHero from '@/components/PageHero.astro';
+import { contactEmail, site, whatsappUrl } from '@/config/site';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { serviceOptions } from '@/lib/contact';
+
+const description = 'Ceritakan kebutuhan proyek Anda. Tim kami membalas dalam satu hari kerja.';
+const field = 'flex flex-col gap-1.5 text-sm font-semibold';
+const input =
+  'h-[50px] rounded-xl border-0 bg-white px-4 text-[15px] font-normal text-navy outline-offset-1 focus:outline-2 focus:outline-navy aria-invalid:outline-2 aria-invalid:outline-crimson';
+const error = 'hidden text-[13px] font-medium text-crimson';
+
+const info = [
+  { icon: 'pin' as const, label: 'Alamat', value: site.contact.address, href: site.contact.mapsUrl },
+  {
+    icon: 'phone' as const,
+    label: 'Telepon / WhatsApp',
+    value: site.contact.phoneDisplay,
+    href: `tel:+${site.contact.whatsapp}`,
+  },
+  {
+    icon: 'mail' as const,
+    label: 'Email',
+    value: contactEmail(),
+    href: site.contact.email ? `mailto:${site.contact.email}` : undefined,
+  },
+  { icon: 'clock' as const, label: 'Jam kerja', value: site.contact.hours },
+];
+---
+
+<BaseLayout title="Kontak" description={description} image={{ photo: 'switchgear', alt: '' }}>
+  <PageHero
+    slot="hero"
+    image={{ photo: 'switchgear', alt: '', position: 'center 35%' }}
+    title="Hubungi Kami"
+    description={description}
+    breadcrumbs={[{ label: 'Kontak' }]}
+  />
+
+  <section class="wrap pt-20 pb-[60px]">
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+      <form
+        id="formulir"
+        method="post"
+        action="/api/kontak"
+        class="scroll-mt-6 rounded-[20px] bg-mist px-[22px] py-9 sm:px-[34px]"
+        novalidate
+        data-contact-form
+      >
+        <Eyebrow>Formulir Konsultasi</Eyebrow>
+        <h2 class="mt-4 mb-2 text-[34px] leading-[42px] font-semibold tracking-[-.8px]">Kirim pesan</h2>
+        <p class="mb-[26px]">Kolom bertanda * wajib diisi.</p>
+
+        <div
+          role="status"
+          aria-live="polite"
+          class="mb-5 hidden rounded-xl px-4 py-3 font-medium"
+          data-form-status
+        ></div>
+
+        <div class="grid gap-[18px] md:grid-cols-2">
+          <label class={field}>
+            Nama lengkap *
+            <input
+              class={input}
+              type="text"
+              name="nama"
+              autocomplete="name"
+              placeholder="Nama Anda"
+              required
+              minlength="2"
+              maxlength="100"
+            />
+            <span class={error} data-error="nama"></span>
+          </label>
+          <label class={field}>
+            Perusahaan
+            <input
+              class={input}
+              type="text"
+              name="perusahaan"
+              autocomplete="organization"
+              placeholder="Nama perusahaan"
+              maxlength="150"
+            />
+          </label>
+          <label class={field}>
+            Email *
+            <input
+              class={input}
+              type="email"
+              name="email"
+              autocomplete="email"
+              placeholder="nama@perusahaan.com"
+              required
+              maxlength="200"
+            />
+            <span class={error} data-error="email"></span>
+          </label>
+          <label class={field}>
+            Nomor telepon / WhatsApp *
+            <input
+              class={input}
+              type="tel"
+              name="telepon"
+              autocomplete="tel"
+              placeholder="+62"
+              required
+              pattern="[+0-9 ()\-]{8,20}"
+            />
+            <span class={error} data-error="telepon"></span>
+          </label>
+        </div>
+        <label class:list={[field, 'mt-[18px]']}>
+          Layanan yang dibutuhkan *
+          <select class:list={[input, 'cursor-pointer']} name="layanan" required>
+            <option value="">Pilih layanan</option>
+            {serviceOptions.map((o) => (
+              <option value={o}>{o}</option>
+            ))}
+          </select>
+          <span class={error} data-error="layanan"></span>
+        </label>
+        <label class:list={[field, 'mt-[18px]']}>
+          Pesan *
+          <textarea
+            class:list={[input, 'h-[150px] resize-y py-3.5']}
+            name="pesan"
+            placeholder="Lokasi proyek, kapasitas, jadwal, dan kebutuhan Anda"
+            required
+            minlength="10"
+            maxlength="5000"
+          ></textarea>
+          <span class={error} data-error="pesan"></span>
+        </label>
+        <label class="mt-[18px] flex items-start gap-2.5 text-sm">
+          <input
+            type="checkbox"
+            name="persetujuan"
+            value="ya"
+            required
+            class="mt-[3px] size-[18px] shrink-0 accent-navy"
+          />
+          <span>Saya setuju data ini dipakai untuk menindaklanjuti permintaan saya.</span>
+        </label>
+        <span class:list={[error, 'mt-1 block']} data-error="persetujuan"></span>
+
+        <!-- Jebakan bot: disembunyikan dari pengunjung, biasanya diisi bot. -->
+        <div aria-hidden="true" class="absolute -left-[9999px] h-0 overflow-hidden">
+          <label>
+            Situs web <input type="text" name="situs" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+        <input type="hidden" name="dimulai" value="" />
+
+        <div class="mt-[26px] flex flex-wrap gap-3">
+          <button
+            type="submit"
+            class="h-[50px] cursor-pointer rounded-full bg-navy px-8 font-semibold text-white hover:bg-navy-dark disabled:cursor-wait disabled:opacity-60"
+          >
+            Kirim Pesan
+          </button>
+          <a
+            href={whatsappUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex h-[50px] items-center gap-2 rounded-full bg-crimson px-[26px] font-semibold text-white hover:bg-crimson-dark"
+          >
+            <Icon name="whatsapp" size={18} strokeWidth={2} />
+            Chat WhatsApp
+          </a>
+        </div>
+      </form>
+
+      <aside class="flex flex-col gap-4">
+        <div class="rounded-[20px] bg-navy px-7 py-[30px] text-white">
+          <div class="mb-3.5 h-[3px] w-8 bg-gold"></div>
+          <h3 class="mb-5 text-[22px] leading-[30px] font-semibold">Informasi kontak</h3>
+          <ul class="grid gap-5">
+            {info.map((i) => (
+              <li class="flex gap-3.5">
+                <span aria-hidden="true" class="grid size-11 shrink-0 place-items-center rounded-xl bg-gold text-navy">
+                  <Icon name={i.icon} />
+                </span>
+                <span>
+                  <b class="block font-semibold">{i.label}</b>
+                  {i.href ? (
+                    <a
+                      href={i.href}
+                      class="hover:text-gold"
+                      target={i.href.startsWith('http') ? '_blank' : undefined}
+                      rel={i.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    >
+                      {i.value}
+                    </a>
+                  ) : (
+                    i.value
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[20px] bg-navy text-center text-white">
+          <svg
+            aria-hidden="true"
+            width="100%"
+            height="100%"
+            viewBox="0 0 400 300"
+            preserveAspectRatio="none"
+            class="absolute inset-0"
+          >
+            <path
+              d="M0 80 H400 M0 190 H400 M120 0 V300 M290 0 V300 M0 260 L400 40"
+              stroke="#C5A028"
+              stroke-width="4"
+              fill="none"
+            ></path>
+          </svg>
+          <div class="relative">
+            <svg
+              aria-hidden="true"
+              width="44"
+              height="44"
+              viewBox="0 0 24 24"
+              fill="#C41E3A"
+              stroke="#FFFFFF"
+              stroke-width="1.2"
+              class="mx-auto"
+            >
+              <path d="M12 22s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path>
+              <circle cx="12" cy="10" r="2.5" fill="#FFFFFF"></circle>
+            </svg>
+            <div class="mt-1.5 mb-3 font-semibold">Peta lokasi kantor</div>
+            <Button href={site.contact.mapsUrl} variant="white" external class="h-10 px-5 text-sm">
+              Buka di Google Maps
+            </Button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="wrap pb-[100px]">
+    <div class="flex flex-wrap items-center justify-between gap-5 rounded-[20px] bg-navy px-9 py-[34px] text-white">
+      <div>
+        <div class="text-2xl leading-8 font-semibold">Butuh respons cepat?</div>
+        <div>Chat langsung dengan tim kami lewat WhatsApp pada jam kerja.</div>
+      </div>
+      <Button href={whatsappUrl()} external class="h-[50px] px-7">
+        Konsultasi via WhatsApp
+      </Button>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const status = document.querySelector<HTMLElement>('[data-form-status]');
+
+  const showStatus = (ok: boolean, message: string) => {
+    if (!status) return;
+    status.textContent = message;
+    status.classList.remove('hidden', 'bg-crimson/10', 'text-crimson', 'bg-navy', 'text-white');
+    status.classList.add(...(ok ? ['bg-navy', 'text-white'] : ['bg-crimson/10', 'text-crimson']));
+  };
+
+  // Hasil kiriman tanpa JavaScript (dialihkan kembali ke sini).
+  const params = new URLSearchParams(location.search);
+  if (params.get('status') === 'terkirim') {
+    showStatus(true, 'Terima kasih, pesan Anda sudah kami terima. Tim kami akan membalas dalam satu hari kerja.');
+  } else if (params.get('status') === 'gagal') {
+    showStatus(false, 'Pesan gagal dikirim. Periksa isian Anda atau hubungi kami lewat WhatsApp.');
+  }
+
+  if (form) {
+    const started = form.elements.namedItem('dimulai') as HTMLInputElement;
+    started.value = String(Date.now());
+
+    const setErrors = (errors: Record<string, string>) => {
+      form.querySelectorAll<HTMLElement>('[data-error]').forEach((el) => {
+        const name = el.dataset.error!;
+        const msg = errors[name];
+        el.textContent = msg ?? '';
+        el.classList.toggle('hidden', !msg);
+        const control = form.elements.namedItem(name) as HTMLElement | null;
+        if (control) {
+          if (msg) control.setAttribute('aria-invalid', 'true');
+          else control.removeAttribute('aria-invalid');
+        }
+      });
+      const first = Object.keys(errors)[0];
+      if (first) (form.elements.namedItem(first) as HTMLElement | null)?.focus();
+    };
+
+    const clientErrors = (): Record<string, string> => {
+      const errors: Record<string, string> = {};
+      const messages: Record<string, string> = {
+        nama: 'Isi nama Anda (minimal 2 huruf).',
+        email: 'Isi alamat email yang valid.',
+        telepon: 'Isi nomor telepon yang valid.',
+        layanan: 'Pilih layanan yang dibutuhkan.',
+        pesan: 'Tulis pesan minimal 10 karakter.',
+        persetujuan: 'Centang persetujuan penggunaan data.',
+      };
+      for (const [name, msg] of Object.entries(messages)) {
+        const el = form.elements.namedItem(name) as HTMLInputElement | null;
+        if (el && !el.checkValidity()) errors[name] = msg;
+      }
+      return errors;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errors = clientErrors();
+      setErrors(errors);
+      if (Object.keys(errors).length) return;
+
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      button.disabled = true;
+      button.textContent = 'Mengirim…';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const data = (await res.json()) as { ok: boolean; message: string; errors?: Record<string, string> };
+        if (data.errors) setErrors(data.errors);
+        showStatus(data.ok, data.message);
+        if (data.ok) {
+          form.reset();
+          started.value = String(Date.now());
+        }
+      } catch {
+        showStatus(false, 'Koneksi bermasalah. Silakan coba lagi atau hubungi kami lewat WhatsApp.');
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Kirim Pesan';
+        status?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  }
+</script>

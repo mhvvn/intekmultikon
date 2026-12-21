@@ -1,72 +1,130 @@
 # Website Intekmultikon
 
-Situs company profile PT. Indoteknik Multi Konsultan (Intekmultikon). Situs ini statis: HTML dan CSS biasa, tanpa framework dan tanpa langkah build. Halaman-halamannya dibuat dari desain canvas "Intekmultikon website — wireframe & UI".
+Situs company profile PT. Indoteknik Multi Konsultan (Intekmultikon).
+
+| Bagian          | Teknologi                                                                 |
+| --------------- | ------------------------------------------------------------------------- |
+| Framework       | [Astro 7](https://astro.build) — halaman statis, JS hanya bila perlu      |
+| Styling         | [Tailwind CSS 4](https://tailwindcss.com) dengan token warna brand        |
+| CMS / admin     | [Sanity](https://www.sanity.io), Studio tertanam di `/admin`              |
+| Formulir kontak | Endpoint sendiri `/api/kontak` → email lewat [Resend](https://resend.com) |
+| Hosting         | Vercel (halaman statis + satu fungsi serverless)                          |
+
+## Mulai
+
+Butuh Node.js 22.12 atau lebih baru (disarankan 24).
+
+```bash
+npm install
+cp .env.example .env    # isi bila sudah punya akun Sanity / Resend
+npm run dev             # http://localhost:4321
+```
+
+Tanpa `.env` pun situs berjalan: konten diambil dari data contoh di `src/data/`, panel `/admin` tidak aktif, dan formulir kontak hanya mencetak isinya di terminal.
+
+| Perintah              | Fungsi                                                   |
+| --------------------- | -------------------------------------------------------- |
+| `npm run dev`         | Server pengembangan                                      |
+| `npm run build`       | Build produksi (ke `dist/` dan `.vercel/output/`)        |
+| `npm run preview`     | Pratinjau hasil build                                    |
+| `npm run check`       | Cek tipe TypeScript & Astro                              |
+| `npm run format`      | Rapikan kode dengan Prettier                             |
+| `npm run sanity:seed` | Buat `sanity-seed.ndjson` dari data contoh untuk diimpor |
 
 ## Struktur
 
 ```
-index.html                                   → /
-layanan.html                                 → /layanan
-layanan/studi-kelayakan-energi.html          → /layanan/studi-kelayakan-energi
-tentang.html                                 → /tentang
-proyek.html                                  → /proyek
-proyek/wilayah-usaha-panbil.html             → /proyek/wilayah-usaha-panbil
-artikel.html                                 → /artikel
-artikel/tahapan-iuptlu-kawasan-industri.html → /artikel/tahapan-iuptlu-kawasan-industri
-kontak.html                                  → /kontak
-404.html                                     → halaman "tidak ditemukan"
-assets/img/                                  → foto (CC0 / domain publik, lihat docs/SUMBER-FOTO.md)
-assets/logo/                                 → logo putih (header), logo berwarna (footer), favicon
-vercel.json                                  → URL tanpa .html, cache aset, header keamanan
-robots.txt, sitemap.xml                      → untuk mesin pencari
+src/
+  pages/                 → setiap file = satu URL
+    index.astro            /
+    layanan/index.astro    /layanan
+    layanan/[slug].astro   /layanan/<slug>     (dibuat per layanan)
+    proyek/…               /proyek, /proyek/<slug>
+    artikel/…              /artikel, /artikel/<slug>
+    tentang.astro, kontak.astro, 404.astro
+    api/kontak.ts          POST /api/kontak     (fungsi serverless)
+  layouts/BaseLayout.astro → <head>, SEO, Open Graph, JSON-LD, footer
+  components/            → Header (SiteNav), PageHero, kartu, tombol, dll.
+  lib/
+    content.ts           → ambil konten: Sanity bila diatur, data contoh bila tidak
+    sanity.ts            → klien & URL gambar Sanity
+    portable-text.ts     → ubah isi artikel (Portable Text) ke HTML
+    contact.ts           → validasi formulir kontak
+  data/                  → data contoh/cadangan + isi halaman Tentang (company.ts)
+  config/site.ts         → nama, kontak, WhatsApp, media sosial, menu
+  sanity/schemaTypes/    → struktur konten di panel admin
+  styles/global.css      → Tailwind + token warna (navy, crimson, gold, mist)
+  assets/                → foto & logo (dioptimasi otomatis ke WebP)
+public/                  → file apa adanya (favicon, robots.txt)
+sanity.config.ts         → konfigurasi Studio
+tools/sanity-seed.ts     → pembuat file impor Sanity
 ```
 
-`README.md` dan folder `docs/` tidak ikut di-deploy (lihat `.vercelignore`).
+**Warna brand** dipakai lewat nama, bukan kode hex: `bg-navy`, `text-crimson`, `border-gold`, `bg-mist` (plus `navy-dark`, `crimson-dark` untuk hover). Ubah di `src/styles/global.css` bila brand berubah.
+
+## Menyiapkan Sanity (sekali saja)
+
+1. Buat project di <https://www.sanity.io/manage> (paket gratis cukup). Catat **Project ID**, buat dataset `production` (visibilitas _public_).
+2. Isi `PUBLIC_SANITY_PROJECT_ID` dan `PUBLIC_SANITY_DATASET` di `.env`.
+3. Di Sanity → **API → CORS origins**, tambahkan `http://localhost:4321` dan `https://intekmultikon.com` dengan opsi **Allow credentials**.
+4. Pindahkan data contoh ke Sanity:
+   ```bash
+   npx sanity login
+   npm run sanity:seed
+   npx sanity dataset import sanity-seed.ndjson production --replace
+   ```
+5. Buka `http://localhost:4321/admin`, login, lalu undang editor lewat Sanity → **Members**.
+
+### Agar artikel baru langsung tayang
+
+Situs dibangun statis, jadi setiap perubahan konten perlu build ulang:
+
+1. Vercel → Project → **Settings → Git → Deploy Hooks** → buat hook untuk branch `main`, salin URL-nya.
+2. Sanity → **API → Webhooks** → tambah webhook ke URL tadi, trigger _Create, Update, Delete_, filter `_type in ["article", "project", "service", "author"]`.
+
+Setelah itu, setiap kali editor menekan **Publish**, situs diperbarui dalam ±1–2 menit.
+
+> Artikel dengan tanggal terbit di masa depan baru muncul pada build pertama setelah tanggal itu.
+
+## Menyiapkan formulir kontak (Resend)
+
+1. Daftar di <https://resend.com>, verifikasi domain `intekmultikon.com` (tambah record DNS yang diminta).
+2. Buat API key, lalu isi di `.env` / Vercel:
+   - `RESEND_API_KEY`
+   - `CONTACT_TO_EMAIL` — penerima, boleh beberapa dipisah koma
+   - `CONTACT_FROM_EMAIL` — mis. `Website Intekmultikon <web@intekmultikon.com>`
+
+Perlindungan spam: kolom jebakan tersembunyi (honeypot), batas waktu pengisian minimum, dan batas 5 kiriman per 10 menit per IP. Bila spam masih banyak, tambahkan Cloudflare Turnstile.
 
 ## Deploy ke Vercel
 
-### Cara 1: lewat GitHub (disarankan)
-1. Unggah folder ini ke sebuah repository GitHub.
-2. Buka vercel.com → **Add New… → Project** → pilih repository tersebut.
-3. Pengaturan:
-   - **Framework Preset:** Other
-   - **Build Command:** kosongkan
-   - **Output Directory:** kosongkan (folder utama)
-4. Klik **Deploy**. Setiap push ke branch utama akan otomatis men-deploy ulang.
+1. Vercel → **Add New → Project** → pilih repository ini. Preset **Astro** terdeteksi otomatis.
+2. Isi Environment Variables seperti di `.env.example`.
+3. Deploy. Pasang domain di **Settings → Domains**.
+4. Setelah deploy pertama, cek header keamanan dari `vercel.json`:
+   ```bash
+   curl -sI https://intekmultikon.com | grep -i -E "x-frame|x-content|referrer|permissions"
+   ```
 
-### Cara 2: lewat Vercel CLI
-```bash
-npm i -g vercel
-```
-```bash
-vercel
-```
-```bash
-vercel --prod
-```
+GitHub Actions (`.github/workflows/ci.yml`) menjalankan format check, type check, dan build di setiap push/PR.
 
-### Domain
-Domain di `sitemap.xml`, `robots.txt`, dan tag `canonical`/`og:image` di setiap halaman memakai `https://intekmultikon.com`. Kalau domainnya berbeda, ganti semua kemunculan `https://intekmultikon.com`. Pasang domain di Vercel lewat **Project → Settings → Domains**.
+## Yang masih perlu dilengkapi
 
-## Mencoba di komputer sendiri
-Halaman memakai alamat absolut (`/assets/...`, `/layanan`), jadi buka lewat server lokal, bukan dengan klik dua kali file:
-```bash
-npx serve .
-```
-Lalu buka http://localhost:3000.
+Data dari perusahaan (cari `TODO` di kode):
 
-## Yang belum berfungsi (masih tampilan)
-- **Formulir Kontak** belum mengirim ke mana pun. Perlu layanan form (mis. Formspree, Web3Forms) atau fungsi serverless.
-- **Tombol WhatsApp** masih mengarah ke halaman Kontak. Ganti dengan `https://wa.me/62…` setelah nomor resmi dipastikan.
-- **Kotak cari, filter proyek, filter kategori, dan nomor halaman artikel** belum aktif.
-- **Halaman detail** baru ada satu contoh untuk tiap jenis (layanan, proyek, artikel). Kartu lain sementara mengarah ke contoh tersebut.
-- **Menu di ponsel:** di Beranda menu disembunyikan, di halaman lain menu turun menjadi dua baris. Perlu tombol menu (hamburger).
-- **Panel admin** tidak ikut di-deploy karena butuh backend dan login. Tautan ke admin diarahkan ke Beranda.
-- Data bertanda `[EMAIL RESMI]`, `[Nomor menunggu dokumen]`, dan artikel bertanda `[Contoh]` masih placeholder.
+- [ ] Email resmi — `src/config/site.ts` (`contact.email`)
+- [ ] Pastikan nomor WhatsApp resmi — `src/config/site.ts` (`contact.whatsapp`)
+- [ ] Tautan LinkedIn / Instagram / YouTube — `src/config/site.ts` (`social`)
+- [ ] Nomor NIB, SBU, sertifikat, asosiasi — `src/data/company.ts` (`legal`)
+- [ ] Artikel asli pengganti artikel bertanda `[Contoh]`
+- [ ] Narasi studi kasus proyek (baru Panbil yang punya draf), foto proyek dan foto tim
+- [ ] Deskripsi singkat 3 layanan selain Studi Kelayakan (saat ini draf dari developer)
+- [ ] Sumber tiap proyek (perusahaan / tim) — sementara semua "perusahaan"
+- [ ] Halaman Kebijakan Privasi (formulir mengumpulkan data pribadi; disarankan sesuai UU PDP)
 
-## Membuat ulang halaman dari canvas
-Kalau desain di canvas berubah, unduh file `project/*.dc.html` dari canvas ke sebuah folder, lalu jalankan:
-```bash
-node tools/build-from-canvas.mjs <folder-canvas> <folder-aset> .
-```
-Skrip ini hanya menulis ulang sembilan file halaman. `vercel.json`, aset, `404.html`, dan file lain tidak disentuh. Foto dan logo dipetakan dari ID upload canvas ke `assets/` di bagian `BLOBS` pada skrip.
+Pengembangan lanjutan yang disarankan:
+
+- [ ] Peta Google Maps tersemat di halaman Kontak
+- [ ] Analytics (mis. Vercel Web Analytics atau Plausible)
+- [ ] Buletin email (desain lama punya kotak berlangganan; dihapus karena belum ada layanannya)
+- [ ] Isi halaman Tentang (tim, legalitas) dipindah ke Sanity bila sering berubah

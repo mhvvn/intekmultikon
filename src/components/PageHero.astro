@@ -1,0 +1,51 @@
+---
+/** Kepala halaman dalam: foto latar, navigasi, breadcrumb, judul, dan deskripsi. */
+import type { SiteImage } from '@/lib/types';
+import Img from './Img.astro';
+import SiteNav from './SiteNav.astro';
+
+interface Props {
+  image: SiteImage;
+  title: string;
+  description?: string;
+  /** Jejak navigasi setelah "Beranda". Item terakhir adalah halaman ini. */
+  breadcrumbs: { label: string; href?: string }[];
+  /** Pakai "p" bila halaman sudah punya h1 lain (mis. judul artikel). */
+  titleTag?: 'h1' | 'p';
+}
+
+const { image, title, description, breadcrumbs, titleTag: Title = 'h1' } = Astro.props;
+const crumbs = [{ label: 'Beranda', href: '/' }, ...breadcrumbs];
+---
+
+<header class="relative flex min-h-[440px] flex-col overflow-hidden bg-navy text-white">
+  <Img image={image} alt="" class="absolute inset-0 size-full object-cover" eager />
+  <div aria-hidden="true" class="absolute inset-0 bg-navy/66"></div>
+  <SiteNav />
+  <div class="relative mt-auto max-w-[900px] px-[clamp(24px,5vw,70px)] pt-10 pb-14">
+    <nav aria-label="Breadcrumb" class="mb-[18px] text-sm">
+      <ol class="flex flex-wrap items-center gap-x-1.5">
+        {crumbs.map((c, i) => (
+          <li class="flex items-center gap-x-1.5">
+            {i > 0 && (
+              <span aria-hidden="true" class="text-gold">
+                /
+              </span>
+            )}
+            {c.href && i < crumbs.length - 1 ? (
+              <a href={c.href} class="underline hover:text-gold">
+                {c.label}
+              </a>
+            ) : (
+              <span aria-current={i === crumbs.length - 1 ? 'page' : undefined}>{c.label}</span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </nav>
+    <Title class="mb-3.5 text-[clamp(36px,5vw,60px)] leading-[1.1] font-semibold tracking-[-1.5px] uppercase">
+      {title}
+    </Title>
+    {description && <p class="max-w-[640px] text-base leading-[26px]">{description}</p>}
+  </div>
+</header>

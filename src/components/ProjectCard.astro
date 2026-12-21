@@ -1,0 +1,115 @@
+---
+/**
+ * Kartu proyek.
+ * - feature: kartu besar di Beranda (angka/foto, tahun · klien, judul)
+ * - grid: kartu daftar di halaman Proyek
+ * - compact: kartu "Proyek lainnya" di detail proyek
+ * - tile: kartu ringkas "Proyek terkait" di detail layanan
+ */
+import { statusLabel } from '@/lib/format';
+import type { Project } from '@/lib/types';
+import Img from './Img.astro';
+
+interface Props {
+  project: Project;
+  variant?: 'feature' | 'grid' | 'compact' | 'tile';
+}
+
+const { project: p, variant = 'grid' } = Astro.props;
+const href = `/proyek/${p.slug}`;
+const pill = 'rounded-full bg-white px-3 py-1 text-[12.5px] leading-[18px] font-semibold';
+const statusClass = p.status === 'berjalan' ? 'bg-gold text-navy' : 'bg-white text-navy';
+---
+
+{variant === 'feature' && (
+  <a href={href} class="group block min-w-0 flex-[1_1_320px]">
+    <div
+      class:list={[
+        'relative flex aspect-[413/310] flex-col justify-end overflow-hidden rounded-[10px] bg-navy p-[22px] text-white',
+      ]}
+    >
+      {p.cardImage ? (
+        <Img
+          image={p.cardImage}
+          class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
+          sizes="(min-width: 1024px) 413px, 100vw"
+        />
+      ) : (
+        <>
+          <span
+            class:list={[
+              'text-[56px] leading-[60px] font-bold tracking-[-1.5px]',
+              p.metric?.includes('MW') && 'text-gold',
+            ]}
+          >
+            {p.metric ?? p.year}
+          </span>
+          <span class="text-[13px]">{p.metricCaption ?? p.client}</span>
+        </>
+      )}
+      <span class:list={[pill, 'absolute top-4 left-4 text-crimson']}>{p.category}</span>
+      <span class:list={[pill, 'absolute top-4 right-4 text-xs', statusClass]}>{statusLabel[p.status]}</span>
+    </div>
+    <div class="mt-[22px] mb-2">
+      {p.year} · {p.client}
+    </div>
+    <h3 class="mb-3 text-[17px] leading-[26px] font-semibold group-hover:text-crimson">{p.title}</h3>
+    <span class="text-base font-medium">Lihat Detail →</span>
+  </a>
+)}
+
+{variant === 'grid' && (
+  <a
+    href={href}
+    class="group flex flex-col overflow-hidden rounded-xl bg-mist transition-shadow hover:shadow-lg"
+    data-project
+    data-year={p.year}
+    data-category={p.category}
+    data-status={p.status}
+    data-source={p.source}
+  >
+    <div class="flex flex-col gap-[22px] bg-navy px-[18px] pt-4 pb-[18px] text-white">
+      <div class="flex justify-between gap-2">
+        <span class:list={[pill, 'text-crimson']}>{p.category}</span>
+        <span class:list={[pill, 'text-xs', statusClass]}>{statusLabel[p.status]}</span>
+      </div>
+      <span class="text-4xl leading-10 font-bold tracking-[-1px]">{p.year}</span>
+    </div>
+    <div class="flex flex-1 flex-col px-5 pt-5 pb-[22px]">
+      <div class="mb-1.5 text-[13px]">{p.client}</div>
+      <h3 class="mb-2 text-[17px] leading-[25px] font-semibold group-hover:text-crimson">{p.title}</h3>
+      <p class="mb-3.5 text-sm leading-[22px]">{p.summary}</p>
+      <span class="mt-auto font-medium">Lihat Detail →</span>
+    </div>
+  </a>
+)}
+
+{variant === 'compact' && (
+  <a href={href} class="group block overflow-hidden rounded-xl bg-mist transition-shadow hover:shadow-lg">
+    <div class="flex items-center justify-between bg-navy px-[18px] py-4 text-white">
+      <span class:list={[pill, 'text-crimson']}>{p.category}</span>
+      <span class="text-2xl font-bold">{p.year}</span>
+    </div>
+    <div class="px-5 pt-[18px] pb-[22px]">
+      <div class="text-[13px]">{p.client}</div>
+      <h3 class="mt-1 mb-2.5 text-[17px] leading-[25px] font-semibold group-hover:text-crimson">{p.title}</h3>
+      <span class="font-medium">Lihat Detail →</span>
+    </div>
+  </a>
+)}
+
+{variant === 'tile' && (
+  <a href={href} class="group block rounded-xl bg-mist p-6 transition-shadow hover:shadow-lg">
+    <div class="mb-3.5 flex justify-between gap-2.5">
+      <span class="text-[13px]">
+        {p.year} · {p.client}
+      </span>
+      <span class="h-fit rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white">
+        {statusLabel[p.status]}
+      </span>
+    </div>
+    <h3 class="mb-2 text-[17px] leading-[26px] font-semibold group-hover:text-crimson">{p.title}</h3>
+    <p class="mb-3.5 text-sm leading-[22px]">{p.summary}</p>
+    <span class="font-medium">Lihat Detail →</span>
+  </a>
+)}

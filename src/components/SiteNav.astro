@@ -1,0 +1,122 @@
+---
+import { Image } from 'astro:assets';
+import logo from '@/assets/logo/logo-putih.png';
+import { site } from '@/config/site';
+import Icon from './Icon.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
+---
+
+<nav
+  class="relative z-20 flex items-center justify-between gap-4 px-[clamp(24px,5vw,70px)] py-[18px]"
+  aria-label="Navigasi utama"
+>
+  <div class="flex items-center gap-9">
+    <a href="/" class="block shrink-0">
+      <Image
+        src={logo}
+        alt="Intekmultikon — Beranda"
+        height={56}
+        densities={[1, 2]}
+        class="block h-14 w-auto"
+        loading="eager"
+      />
+    </a>
+    <div class="hidden gap-7 lg:flex">
+      {site.nav.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            'box-border flex h-12 items-center border-b-2 text-white hover:border-gold',
+            isActive(item.href) ? 'border-gold font-bold' : 'border-transparent font-medium',
+          ]}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <div class="flex items-center gap-2 sm:gap-3.5">
+    <a
+      href="/artikel#cari"
+      aria-label="Cari artikel"
+      class="grid size-11 place-items-center rounded-full text-white hover:bg-white/10"
+    >
+      <Icon name="search" />
+    </a>
+    <a
+      href="/kontak"
+      class="hidden h-12 items-center rounded-full bg-crimson px-7 font-medium whitespace-nowrap text-white hover:bg-crimson-dark sm:inline-flex"
+    >
+      Hubungi Kami
+    </a>
+    <button
+      type="button"
+      class="grid size-11 cursor-pointer place-items-center rounded-full text-white hover:bg-white/10 lg:hidden"
+      aria-label="Buka menu"
+      aria-expanded="false"
+      aria-controls="menu-ponsel"
+      data-menu-toggle
+    >
+      <Icon name="menu" size={24} class="menu-open" />
+      <Icon name="close" size={24} class="menu-close hidden" />
+    </button>
+  </div>
+
+  <div
+    id="menu-ponsel"
+    hidden
+    class="absolute inset-x-4 top-full rounded-2xl bg-white p-3 text-navy shadow-2xl lg:hidden"
+  >
+    <ul class="grid">
+      {site.nav.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class:list={[
+              'block rounded-xl px-4 py-3 hover:bg-mist',
+              isActive(item.href) ? 'bg-mist font-bold' : 'font-medium',
+            ]}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a
+      href="/kontak"
+      class="mt-2 flex h-12 items-center justify-center rounded-full bg-crimson font-semibold text-white hover:bg-crimson-dark"
+    >
+      Hubungi Kami
+    </a>
+  </div>
+</nav>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const panel = document.getElementById('menu-ponsel');
+
+  if (toggle && panel) {
+    const setOpen = (open: boolean) => {
+      panel.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+      toggle.querySelector('.menu-open')?.classList.toggle('hidden', open);
+      toggle.querySelector('.menu-close')?.classList.toggle('hidden', !open);
+    };
+    toggle.addEventListener('click', () => setOpen(panel.hidden !== false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!panel.hidden && !panel.contains(e.target as Node) && !toggle.contains(e.target as Node)) setOpen(false);
+    });
+  }
+</script>
