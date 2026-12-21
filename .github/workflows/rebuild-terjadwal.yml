@@ -1,0 +1,25 @@
+name: Rebuild terjadwal
+
+# Situs dibangun statis, jadi artikel yang dijadwalkan (publishedAt di masa depan)
+# baru muncul setelah ada build baru. Workflow ini memicu build lewat deploy hook Vercel.
+on:
+  schedule:
+    # Setiap hari 00:05 WIB (17:05 UTC).
+    - cron: '5 17 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Picu deploy hook Vercel
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::Secret VERCEL_DEPLOY_HOOK_URL belum diisi, rebuild dilewati."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$HOOK"

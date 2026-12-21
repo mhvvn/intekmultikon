@@ -5,6 +5,7 @@
  */
 import { Image } from 'astro:assets';
 import { photos } from '@/data/images';
+import { sanityImageAttrs } from '@/lib/sanity';
 import type { SiteImage } from '@/lib/types';
 
 interface Props {
@@ -31,6 +32,7 @@ const altText = alt ?? image.alt;
 const style = image.position ? `object-position: ${image.position}` : undefined;
 const local = image.photo ? photos[image.photo] : undefined;
 const usableWidths = local ? widths.filter((w) => w <= local.width) : [];
+const remote = !local && image.sanity ? sanityImageAttrs(image.sanity, widths) : undefined;
 ---
 
 {local ? (
@@ -39,10 +41,25 @@ const usableWidths = local ? widths.filter((w) => w <= local.width) : [];
     alt={altText}
     widths={usableWidths.length ? usableWidths : [local.width]}
     sizes={sizes}
+    quality={70}
     class={className}
     style={style}
     loading={eager ? 'eager' : 'lazy'}
     fetchpriority={eager ? 'high' : 'auto'}
+  />
+) : remote ? (
+  <img
+    src={remote.src}
+    srcset={remote.srcset}
+    sizes={sizes}
+    width={remote.width}
+    height={remote.height}
+    alt={altText}
+    class={className}
+    style={style}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding="async"
   />
 ) : image.url ? (
   <img

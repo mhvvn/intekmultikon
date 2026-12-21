@@ -12,9 +12,11 @@ import Img from './Img.astro';
 interface Props {
   article: Article;
   variant?: 'home' | 'grid' | 'related';
+  /** Sembunyikan sejak awal, mis. kartu di luar halaman pertama daftar artikel. */
+  hidden?: boolean;
 }
 
-const { article: a, variant = 'grid' } = Astro.props;
+const { article: a, variant = 'grid', hidden = false } = Astro.props;
 const href = `/artikel/${a.slug}`;
 const ratio = variant === 'home' ? 'aspect-[413/310]' : 'aspect-[16/10]';
 const searchText = [a.title, a.excerpt, a.category, ...a.tags].join(' ').toLowerCase();
@@ -26,6 +28,7 @@ const searchText = [a.title, a.excerpt, a.category, ...a.tags].join(' ').toLower
   data-article={variant === 'grid' ? '' : undefined}
   data-category={variant === 'grid' ? a.category : undefined}
   data-search={variant === 'grid' ? searchText : undefined}
+  hidden={hidden || undefined}
 >
   <div class:list={['relative overflow-hidden rounded-[10px] bg-navy', ratio]}>
     <Img

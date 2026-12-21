@@ -1,4 +1,5 @@
 import type { PortableTextBlock } from '@portabletext/types';
+import type { SanityImage } from './sanity';
 
 /** Nama foto lokal di src/assets/img (lihat src/data/images.ts). */
 export type PhotoKey = 'tower' | 'towerTall' | 'solar' | 'switchgear' | 'substation' | 'transformer';
@@ -9,7 +10,10 @@ export type PhotoKey = 'tower' | 'towerTall' | 'solar' | 'switchgear' | 'substat
  */
 export interface SiteImage {
   photo?: PhotoKey;
+  /** URL gambar siap pakai (mis. untuk og:image). */
   url?: string;
+  /** Gambar asli dari Sanity, untuk membuat srcset di komponen Img. */
+  sanity?: SanityImage;
   alt: string;
   /** Nilai CSS object-position, mis. "center 30%". */
   position?: string;
