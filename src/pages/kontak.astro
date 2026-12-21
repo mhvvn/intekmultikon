@@ -328,7 +328,16 @@ const info = [
           body: new FormData(form),
           headers: { Accept: 'application/json' },
         });
-        const data = (await res.json()) as { ok: boolean; message: string; errors?: Record<string, string> };
+        // Balasan bisa bukan JSON bila ditolak sebelum sampai ke API (mis. 403, 413, 504).
+        const data = res.headers.get('content-type')?.includes('application/json')
+          ? ((await res.json()) as { ok: boolean; message: string; errors?: Record<string, string> })
+          : {
+              ok: false,
+              message:
+                res.status === 413
+                  ? 'Pesan terlalu panjang. Persingkat lalu coba lagi.'
+                  : 'Pesan gagal dikirim. Silakan coba lagi beberapa saat lagi atau hubungi kami lewat WhatsApp.',
+            };
         if (data.errors) setErrors(data.errors);
         showStatus(data.ok, data.message);
         if (data.ok) {

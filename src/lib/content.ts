@@ -17,7 +17,7 @@ function image(img: SanityImage | null | undefined, width = 1600): SiteImage | u
   const url = sanityImageUrl(img, width);
   if (!url) return undefined;
   const position = img.hotspot ? `${Math.round(img.hotspot.x * 100)}% ${Math.round(img.hotspot.y * 100)}%` : undefined;
-  return { url, alt: img.alt ?? '', position };
+  return { url, sanity: img, alt: img.alt ?? '', position };
 }
 
 const serviceRef = `{ "slug": slug.current, title }`;

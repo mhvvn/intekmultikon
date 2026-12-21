@@ -12,6 +12,9 @@ import { formatDate } from '@/lib/format';
 const articles = await getArticles();
 const featured = articles.find((a) => a.featured) ?? articles[0];
 const rest = articles.filter((a) => a !== featured);
+// Jumlah kartu per halaman daftar. Kartu sesudahnya disembunyikan sejak dari server
+// supaya halaman tidak meloncat saat skrip penyaring mulai jalan.
+const PER_PAGE = 6;
 const picks = articles.slice(0, 4);
 const categories = [...new Set([...articleCategories, ...articles.map((a) => a.category)])].filter((c) =>
   articles.some((a) => a.category === c),
@@ -105,9 +108,10 @@ const tab =
         <div
           class="grid gap-x-5 gap-y-7 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]"
           data-article-list
+          data-per-page={PER_PAGE}
         >
-          {rest.map((a) => (
-            <ArticleCard article={a} variant="grid" />
+          {rest.map((a, i) => (
+            <ArticleCard article={a} variant="grid" hidden={i >= PER_PAGE} />
           ))}
           {featured && (
             <div hidden data-featured-card>
@@ -165,10 +169,18 @@ const tab =
       </aside>
     </div>
   </section>
+  <!-- Tanpa JavaScript tidak ada tombol halaman, jadi tampilkan semua artikel. -->
+  <noscript>
+    <style is:inline>
+      [data-article][hidden] {
+        display: block !important;
+      }
+    </style>
+  </noscript>
 </BaseLayout>
 
 <script>
-  const PER_PAGE = 6;
+  const PER_PAGE = Number(document.querySelector<HTMLElement>('[data-article-list]')?.dataset.perPage) || 6;
   const form = document.querySelector<HTMLFormElement>('[data-article-search]');
   const input = form?.querySelector<HTMLInputElement>('input[name="q"]');
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"][data-category]')];
