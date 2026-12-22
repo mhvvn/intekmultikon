@@ -12,6 +12,13 @@ const env = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '');
 const sanityProjectId = env.PUBLIC_SANITY_PROJECT_ID;
 const sanityDataset = env.PUBLIC_SANITY_DATASET || 'production';
 
+// Alamat situs untuk canonical, og:image, dan sitemap. Selama domain utama belum aktif,
+// isi SITE_URL dengan alamat sementara (mis. https://intekmultikon.vercel.app).
+const siteUrl = (env.SITE_URL || 'https://intekmultikon.com').replace(/\/+$/, '');
+if (!/^https?:\/\/[^/]+$/.test(siteUrl)) {
+  throw new Error(`SITE_URL harus berupa alamat asal saja, mis. https://intekmultikon.com (sekarang: "${siteUrl}")`);
+}
+
 // Studio di /admin hanya dipasang bila project Sanity sudah diatur.
 // Tanpa itu situs tetap bisa di-build memakai data cadangan di src/data.
 const sanityIntegrations = sanityProjectId
@@ -28,7 +35,7 @@ const sanityIntegrations = sanityProjectId
   : [];
 
 export default defineConfig({
-  site: 'https://intekmultikon.com',
+  site: siteUrl,
   trailingSlash: 'never',
   adapter: vercel(),
   integrations: [sitemap({ filter: (page) => !page.includes('/admin') }), ...sanityIntegrations],

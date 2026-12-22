@@ -6,7 +6,10 @@ export const site = {
   name: 'Intekmultikon',
   legalName: 'PT. Indoteknik Multi Konsultan',
   tagline: 'Converting Your Vision',
-  url: 'https://intekmultikon.com',
+  /** Alamat situs saat ini, dari SITE_URL (lihat astro.config.mjs). Tanpa garis miring di akhir. */
+  url: import.meta.env.SITE.replace(/\/+$/, ''),
+  /** Domain utama. Situs hanya boleh diindeks mesin pencari bila dibuka di domain ini. */
+  domain: 'intekmultikon.com',
   description:
     'PT. Indoteknik Multi Konsultan (Intekmultikon), konsultan teknik ketenagalistrikan di Batam: studi kelayakan energi, perencanaan sistem tenaga listrik, mitigasi, dan pengawasan konstruksi.',
   footerBlurb:
@@ -44,6 +47,18 @@ export const site = {
 
   standards: ['PUIL', 'SNI', 'IEC', 'IEEE'],
 } as const;
+
+/** Host milik situs: domain utama, subdomainnya, dan alamat yang sedang dipakai (SITE_URL). */
+export function isOwnHost(host: string): boolean {
+  const h = host.toLowerCase();
+  return h === site.domain || h.endsWith(`.${site.domain}`) || h === new URL(site.url).hostname;
+}
+
+/**
+ * Boleh diindeks mesin pencari hanya bila SITE_URL adalah domain utama (atau www-nya).
+ * Di alamat sementara seperti *.vercel.app, semua halaman diberi noindex.
+ */
+export const indexable = [site.domain, `www.${site.domain}`].includes(new URL(site.url).hostname);
 
 export function whatsappUrl(message: string = site.contact.whatsappMessage): string {
   return `https://wa.me/${site.contact.whatsapp}?text=${encodeURIComponent(message)}`;

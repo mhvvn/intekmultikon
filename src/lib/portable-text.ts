@@ -1,5 +1,6 @@
 import { escapeHTML, toHTML, uriLooksSafe, type PortableTextComponents } from '@portabletext/to-html';
 import type { PortableTextBlock } from '@portabletext/types';
+import { isOwnHost } from '@/config/site';
 import { sanityImageAttrs, type SanityImage } from './sanity';
 
 /** id anchor dari judul, mis. "Tahap 1: Wilayah usaha" → "tahap-1-wilayah-usaha". */
@@ -21,12 +22,11 @@ export function plainText(blocks: PortableTextBlock[]): string {
   return blocks.map((b) => (b._type === 'block' ? blockText(b) : ((b as { text?: string }).text ?? ''))).join(' ');
 }
 
-/** Tautan http(s) ke domain lain (bukan intekmultikon.com atau subdomainnya). */
+/** Tautan http(s) ke domain lain (bukan milik situs ini). */
 function isExternal(href: string): boolean {
   if (!/^https?:\/\//i.test(href)) return false;
   try {
-    const host = new URL(href).hostname.toLowerCase();
-    return host !== 'intekmultikon.com' && !host.endsWith('.intekmultikon.com');
+    return !isOwnHost(new URL(href).hostname);
   } catch {
     return true;
   }

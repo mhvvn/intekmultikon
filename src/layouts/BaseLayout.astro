@@ -4,7 +4,7 @@ import '@/styles/global.css';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { getImage } from 'astro:assets';
 import SiteFooter from '@/components/SiteFooter.astro';
-import { contactEmail, site } from '@/config/site';
+import { contactEmail, indexable, site } from '@/config/site';
 import { photos } from '@/data/images';
 import type { SiteImage } from '@/lib/types';
 
@@ -79,7 +79,7 @@ const organization = {
     <meta name="description" content={description} />
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {(noindex || !indexable) && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#21346E" />
     <link rel="icon" type="image/png" href="/assets/logo/favicon.png" />
     <link rel="apple-touch-icon" href="/assets/logo/favicon.png" />
