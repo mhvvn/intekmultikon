@@ -49,6 +49,11 @@ export default defineConfig({
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Token Sanity berizin tulis, untuk menyimpan kiriman formulir kontak.
+      SANITY_WRITE_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Cloudflare Turnstile (anti-bot formulir kontak). Aktif bila keduanya diisi.
+      PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
+      TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 });

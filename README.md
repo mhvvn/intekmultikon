@@ -94,7 +94,30 @@ Setelah itu, setiap kali editor menekan **Publish**, situs diperbarui dalam ±1�
    - `CONTACT_TO_EMAIL` — penerima, boleh beberapa dipisah koma
    - `CONTACT_FROM_EMAIL` — mis. `Website Intekmultikon <web@intekmultikon.com>`
 
-Perlindungan spam: kolom jebakan tersembunyi (honeypot), batas waktu pengisian minimum, dan batas 5 kiriman per 10 menit per IP. Bila spam masih banyak, tambahkan Cloudflare Turnstile.
+Formulir tetap bisa dipakai tanpa Resend selama penyimpanan ke Sanity (di bawah) aktif, dan sebaliknya. Kiriman dianggap berhasil bila salah satu jalur berhasil.
+
+### Menyimpan kiriman ke Sanity (Pesan Masuk)
+
+Supaya calon klien tidak hilang bila email gagal terkirim, setiap kiriman bisa disimpan di Sanity dan dibaca di `/admin` → **Pesan Masuk**.
+
+1. Sanity → **API → Tokens** → **Add API token**, izin **Editor**. Salin tokennya.
+2. Isi `SANITY_WRITE_TOKEN` di `.env` / Vercel. Token ini rahasia: hanya dipakai di server.
+3. Kirim satu pesan uji lewat formulir, lalu cek di `/admin` → **Pesan Masuk**.
+4. Pastikan kiriman tidak bisa dibaca publik (dataset `production` bersifat publik). Hasilnya harus `"result":[]`:
+   ```bash
+   curl -s "https://<PROJECT_ID>.api.sanity.io/v2025-01-01/data/query/production?query=*%5B_type%3D%3D%22contactSubmission%22%5D"
+   ```
+   Kiriman disimpan dengan ID berawalan `kontak.`; dokumen yang ID-nya mengandung titik hanya bisa dibaca dengan token.
+
+### Proteksi spam (Cloudflare Turnstile)
+
+Bawaan: kolom jebakan tersembunyi (honeypot), batas waktu pengisian minimum, dan batas 5 kiriman per 10 menit per IP. Batas per IP itu disimpan di memori fungsi serverless, jadi tidak bisa diandalkan. Untuk perlindungan yang sungguhan, pasang Turnstile:
+
+1. Cloudflare → **Turnstile** → **Add widget**. Tambahkan hostname situs (alamat `*.vercel.app` selama domain belum aktif, lalu `intekmultikon.com`) dan mode **Managed**.
+2. Isi `PUBLIC_TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY` di Vercel, lalu redeploy. Site key dibaca saat build, jadi perlu deploy ulang.
+3. Widget muncul di atas tombol **Kirim Pesan**. Kiriman tanpa token sah ditolak di server.
+
+Untuk menguji di komputer sendiri, pakai kunci uji Cloudflare: site key `1x00000000000000000000AA` dengan secret `1x0000000000000000000000000000000AA` (selalu lolos) atau `2x0000000000000000000000000000000AA` (selalu gagal).
 
 ## Deploy ke Vercel
 

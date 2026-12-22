@@ -7,6 +7,8 @@ import { CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL, RESEND_API_KEY } from 'astro:env/
 import { Resend } from 'resend';
 import { site } from '@/config/site';
 import { contactSchema, MIN_FILL_MS, type ContactInput } from '@/lib/contact';
+import { saveSubmission, submissionsEnabled } from '@/lib/server/submissions';
+import { TURNSTILE_FIELD, turnstileEnabled, verifyTurnstile } from '@/lib/server/turnstile';
 
 export const prerender = false;
 
@@ -43,6 +45,25 @@ function emailBody(d: ContactInput) {
   return { text, html };
 }
 
+async function sendEmail(d: ContactInput, text: string, html: string): Promise<boolean> {
+  const resend = new Resend(RESEND_API_KEY);
+  try {
+    const { error } = await resend.emails.send({
+      from: CONTACT_FROM_EMAIL!,
+      to: CONTACT_TO_EMAIL!.split(',').map((s) => s.trim()),
+      replyTo: d.email,
+      subject: `Konsultasi baru: ${d.layanan} — ${d.nama}`,
+      text,
+      html,
+    });
+    if (!error) return true;
+    console.error('[kontak] Gagal mengirim lewat Resend:', error.name, error.message);
+  } catch (err) {
+    console.error('[kontak] Resend tidak bisa dihubungi:', err instanceof Error ? err.message : err);
+  }
+  return false;
+}
+
 export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   const wantsJson = request.headers.get('accept')?.includes('application/json') ?? false;
   const reply = (status: number, body: { ok: boolean; message: string; errors?: Record<string, string> }) =>
@@ -70,6 +91,23 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
     return reply(429, { ok: false, message: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' });
   }
 
+  if (turnstileEnabled) {
+    const check = await verifyTurnstile(String(form.get(TURNSTILE_FIELD) ?? ''), clientAddress);
+    if (check === 'gagal') {
+      return reply(403, {
+        ok: false,
+        message: 'Verifikasi keamanan gagal atau kedaluwarsa. Silakan coba kirim lagi.',
+        errors: { turnstile: 'Selesaikan verifikasi keamanan di atas tombol Kirim.' },
+      });
+    }
+    if (check === 'tidak-tersedia') {
+      return reply(503, {
+        ok: false,
+        message: 'Verifikasi keamanan sedang bermasalah. Silakan coba lagi atau hubungi kami lewat WhatsApp.',
+      });
+    }
+  }
+
   const parsed = contactSchema.safeParse(Object.fromEntries(form));
   if (!parsed.success) {
     const errors: Record<string, string> = {};
@@ -83,30 +121,34 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   const data = parsed.data;
   const { text, html } = emailBody(data);
 
-  if (!RESEND_API_KEY || !CONTACT_TO_EMAIL || !CONTACT_FROM_EMAIL) {
+  const canEmail = Boolean(RESEND_API_KEY && CONTACT_TO_EMAIL && CONTACT_FROM_EMAIL);
+  if (!canEmail && !submissionsEnabled) {
     if (import.meta.env.DEV) {
-      console.info('[kontak] Resend belum diatur. Isi formulir:\n' + text);
+      console.info('[kontak] Resend dan penyimpanan belum diatur. Isi formulir:\n' + text);
       return reply(200, { ok: true, message: 'Mode pengembangan: pesan dicetak di terminal, tidak dikirim.' });
     }
-    console.error('[kontak] RESEND_API_KEY, CONTACT_TO_EMAIL, atau CONTACT_FROM_EMAIL belum diisi.');
+    console.error('[kontak] Belum ada jalur pengiriman: isi variabel Resend dan/atau SANITY_WRITE_TOKEN.');
     return reply(503, {
       ok: false,
       message: 'Formulir sedang tidak dapat mengirim pesan. Silakan hubungi kami lewat WhatsApp.',
     });
   }
 
-  const resend = new Resend(RESEND_API_KEY);
-  const { error } = await resend.emails.send({
-    from: CONTACT_FROM_EMAIL,
-    to: CONTACT_TO_EMAIL.split(',').map((s) => s.trim()),
-    replyTo: data.email,
-    subject: `Konsultasi baru: ${data.layanan} — ${data.nama}`,
-    text,
-    html,
-  });
+  // Simpan ke Sanity dan kirim email bersamaan. Cukup salah satu berhasil: pesan tidak hilang.
+  const [stored, emailed] = await Promise.all([
+    submissionsEnabled
+      ? saveSubmission(data).then(
+          () => true,
+          (err: unknown) => {
+            console.error('[kontak] Gagal menyimpan ke Sanity:', err instanceof Error ? err.message : err);
+            return false;
+          },
+        )
+      : false,
+    canEmail ? sendEmail(data, text, html) : false,
+  ]);
 
-  if (error) {
-    console.error('[kontak] Gagal mengirim lewat Resend:', error.name, error.message);
+  if (!stored && !emailed) {
     return reply(502, {
       ok: false,
       message: 'Pesan gagal dikirim. Silakan coba lagi atau hubungi kami lewat WhatsApp.',

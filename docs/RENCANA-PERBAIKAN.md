@@ -27,9 +27,16 @@ Hasil audit keamanan, alur, dan performa per 21 Desember 2026. Centang item yang
 
 ## Tahap 2: butuh akun atau kunci dari pemilik situs
 
-- [ ] **Isi secret `VERCEL_DEPLOY_HOOK_URL`** di GitHub → Settings → Secrets and variables → Actions, berisi URL deploy hook dari Vercel.
-- [ ] **Proteksi spam formulir** dengan Cloudflare Turnstile (butuh site key dan secret key), atau aturan rate limit di Vercel Firewall untuk `/api/kontak`. Pembatas di memori yang sekarang tidak efektif di serverless.
-- [ ] **Simpan setiap kiriman formulir** ke Sanity atau database, supaya calon klien tidak hilang bila email gagal terkirim (butuh token tulis Sanity).
+Kode untuk Tahap 2 sudah siap dan aktif dengan sendirinya begitu variabelnya diisi di Vercel. Langkah lengkap ada di README.
+
+- [ ] **Isi secret `VERCEL_DEPLOY_HOOK_URL`** di GitHub → Settings → Secrets and variables → Actions, berisi URL deploy hook dari Vercel. Mengaktifkan rebuild harian.
+- [ ] **Isi `SITE_URL`** di Vercel dengan alamat `*.vercel.app` selama domain `intekmultikon.com` masih ditransfer. Setelah domain aktif, ganti ke `https://intekmultikon.com`.
+- [ ] **Proteksi spam formulir: isi `PUBLIC_TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY`.**
+      _Kode selesai (`src/lib/server/turnstile.ts`): widget di halaman Kontak, verifikasi di server, token di-reset setiap kiriman. Sudah diuji dengan kunci uji Cloudflare (lolos, gagal, tanpa token)._
+- [ ] **Simpan setiap kiriman formulir: isi `SANITY_WRITE_TOKEN`.**
+      _Kode selesai (`src/lib/server/submissions.ts`, skema "Pesan Masuk" di Studio). Kiriman disimpan dan dikirim lewat email bersamaan; cukup salah satu berhasil. Belum diuji dengan Sanity sungguhan: setelah token diisi, kirim pesan uji dan jalankan pengecekan privasi di README._
+- [ ] **Aktifkan Sanity di produksi** (impor data contoh, CORS origins, `PUBLIC_SANITY_PROJECT_ID` di Vercel). Tanpa ini `/admin` tetap 404.
+- [ ] **Verifikasi domain di Resend** setelah transfer `intekmultikon.com` selesai, supaya email formulir bisa terkirim.
 
 ## Tahap 3: pengembangan selanjutnya
 

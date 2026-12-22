@@ -20,6 +20,14 @@ export default defineConfig({
         S.list()
           .title('Konten')
           .items([
+            S.listItem()
+              .title('Pesan Masuk')
+              .child(
+                S.documentTypeList('contactSubmission')
+                  .title('Pesan Masuk')
+                  .defaultOrdering([{ field: 'diterima', direction: 'desc' }]),
+              ),
+            S.divider(),
             S.documentTypeListItem('article').title('Artikel'),
             S.documentTypeListItem('project').title('Proyek'),
             S.documentTypeListItem('service').title('Layanan'),
@@ -28,5 +36,9 @@ export default defineConfig({
           ]),
     }),
   ],
-  schema: { types: schemaTypes },
+  schema: {
+    types: schemaTypes,
+    // Pesan Masuk hanya dibuat oleh formulir kontak, tidak lewat tombol "Buat baru".
+    templates: (templates) => templates.filter((t) => t.schemaType !== 'contactSubmission'),
+  },
 });
