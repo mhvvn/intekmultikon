@@ -6,6 +6,7 @@ import PageHero from '@/components/PageHero.astro';
 import { contactEmail, site, whatsappUrl } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { serviceOptions } from '@/lib/contact';
+import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
 
 const description = 'Ceritakan kebutuhan proyek Anda. Tim kami membalas dalam satu hari kerja.';
 const field = 'flex flex-col gap-1.5 text-sm font-semibold';
@@ -156,6 +157,24 @@ const info = [
         </div>
         <input type="hidden" name="dimulai" value="" />
 
+        {PUBLIC_TURNSTILE_SITE_KEY && (
+          <div class="mt-[22px]">
+            <div
+              class="cf-turnstile"
+              data-sitekey={PUBLIC_TURNSTILE_SITE_KEY}
+              data-language="id"
+              data-theme="light"
+              data-size="flexible"
+            ></div>
+            <span class:list={[error, 'mt-1 block']} data-error="turnstile"></span>
+            <noscript>
+              <p class="mt-1 text-[13px]">
+                Verifikasi keamanan butuh JavaScript. Bila tidak bisa, hubungi kami lewat WhatsApp.
+              </p>
+            </noscript>
+          </div>
+        )}
+
         <div class="mt-[26px] flex flex-wrap gap-3">
           <button
             type="submit"
@@ -255,6 +274,9 @@ const info = [
       </Button>
     </div>
   </section>
+  {PUBLIC_TURNSTILE_SITE_KEY && (
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+  )}
 </BaseLayout>
 
 <script>
@@ -310,6 +332,10 @@ const info = [
         const el = form.elements.namedItem(name) as HTMLInputElement | null;
         if (el && !el.checkValidity()) errors[name] = msg;
       }
+      // Token Turnstile baru ada setelah widget selesai memeriksa pengunjung.
+      const widget = form.querySelector('.cf-turnstile');
+      const token = form.elements.namedItem('cf-turnstile-response') as HTMLInputElement | null;
+      if (widget && !token?.value) errors.turnstile = 'Tunggu verifikasi keamanan selesai, lalu kirim lagi.';
       return errors;
     };
 
@@ -347,6 +373,8 @@ const info = [
       } catch {
         showStatus(false, 'Koneksi bermasalah. Silakan coba lagi atau hubungi kami lewat WhatsApp.');
       } finally {
+        // Token Turnstile hanya berlaku sekali; minta yang baru untuk kiriman berikutnya.
+        (window as { turnstile?: { reset: () => void } }).turnstile?.reset();
         button.disabled = false;
         button.textContent = 'Kirim Pesan';
         status?.scrollIntoView({ behavior: 'smooth', block: 'center' });
