@@ -3,13 +3,16 @@ node_modules/
 
 # hasil build
 dist/
-.vercel/
 .astro/
+# build, state D1/rate limit lokal, dan email uji dari dev server Cloudflare
+.cloudflare/
 
 # variabel lingkungan (rahasia)
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
 
 # sistem & editor
 .DS_Store

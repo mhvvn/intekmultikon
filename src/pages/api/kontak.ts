@@ -1,28 +1,29 @@
 /**
- * Menerima formulir kontak dan meneruskannya ke email perusahaan lewat Resend.
- * Dijalankan sebagai fungsi serverless di Vercel (bukan halaman statis).
+ * Menerima formulir kontak: menyimpannya ke D1 dan mengirim notifikasi email lewat
+ * Cloudflare Email Sending. Dijalankan di Cloudflare Worker (bukan halaman statis).
  */
 import type { APIRoute } from 'astro';
-import { CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL, RESEND_API_KEY } from 'astro:env/server';
-import { Resend } from 'resend';
+import { CONTACT_TO_EMAIL } from 'astro:env/server';
 import { site } from '@/config/site';
 import { contactSchema, MIN_FILL_MS, type ContactInput } from '@/lib/contact';
-import { saveSubmission, submissionsEnabled } from '@/lib/server/submissions';
+import { bindings } from '@/lib/server/cloudflare';
+import { pesanEnabled, savePesan } from '@/lib/server/pesan';
 import { TURNSTILE_FIELD, turnstileEnabled, verifyTurnstile } from '@/lib/server/turnstile';
 
 export const prerender = false;
 
-// Batas sederhana per alamat IP, per instance fungsi (bukan pengganti WAF).
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > MAX_PER_WINDOW;
+/** Batas kiriman per IP lewat binding rate limit Cloudflare (lihat cloudflare.config.ts). */
+async function rateLimited(ip: string): Promise<boolean> {
+  const limiter = bindings.KONTAK_LIMITER;
+  if (!limiter) return false;
+  try {
+    const { success } = await limiter.limit({ key: `kontak:${ip}` });
+    return !success;
+  } catch (err) {
+    // Jangan blokir pengunjung hanya karena pembatasnya bermasalah.
+    console.error('[kontak] Rate limiter gagal:', err instanceof Error ? err.message : err);
+    return false;
+  }
 }
 
 const escape = (s: string) =>
@@ -45,23 +46,28 @@ function emailBody(d: ContactInput) {
   return { text, html };
 }
 
+const recipients = (CONTACT_TO_EMAIL ?? '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+const emailEnabled = Boolean(bindings.EMAIL && recipients.length);
+
+/** Notifikasi ke tim. Penerima harus alamat tujuan yang sudah diverifikasi di Email Routing. */
 async function sendEmail(d: ContactInput, text: string, html: string): Promise<boolean> {
-  const resend = new Resend(RESEND_API_KEY);
   try {
-    const { error } = await resend.emails.send({
-      from: CONTACT_FROM_EMAIL!,
-      to: CONTACT_TO_EMAIL!.split(',').map((s) => s.trim()),
-      replyTo: d.email,
+    await bindings.EMAIL!.send({
+      from: { name: `Website ${site.name}`, email: site.contact.formSender },
+      to: recipients,
+      replyTo: { name: d.nama, email: d.email },
       subject: `Konsultasi baru: ${d.layanan} — ${d.nama}`,
       text,
       html,
     });
-    if (!error) return true;
-    console.error('[kontak] Gagal mengirim lewat Resend:', error.name, error.message);
+    return true;
   } catch (err) {
-    console.error('[kontak] Resend tidak bisa dihubungi:', err instanceof Error ? err.message : err);
+    console.error('[kontak] Gagal mengirim email:', err instanceof Error ? err.message : err);
+    return false;
   }
-  return false;
 }
 
 export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
@@ -87,7 +93,7 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
     return reply(200, { ok: true, message: 'Pesan terkirim.' });
   }
 
-  if (rateLimited(clientAddress ?? 'unknown')) {
+  if (await rateLimited(clientAddress ?? 'unknown')) {
     return reply(429, { ok: false, message: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' });
   }
 
@@ -121,31 +127,30 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   const data = parsed.data;
   const { text, html } = emailBody(data);
 
-  const canEmail = Boolean(RESEND_API_KEY && CONTACT_TO_EMAIL && CONTACT_FROM_EMAIL);
-  if (!canEmail && !submissionsEnabled) {
+  if (!emailEnabled && !pesanEnabled) {
     if (import.meta.env.DEV) {
-      console.info('[kontak] Resend dan penyimpanan belum diatur. Isi formulir:\n' + text);
+      console.info('[kontak] D1 dan email belum diatur. Isi formulir:\n' + text);
       return reply(200, { ok: true, message: 'Mode pengembangan: pesan dicetak di terminal, tidak dikirim.' });
     }
-    console.error('[kontak] Belum ada jalur pengiriman: isi variabel Resend dan/atau SANITY_WRITE_TOKEN.');
+    console.error('[kontak] Belum ada jalur pengiriman: periksa binding DB/EMAIL dan CONTACT_TO_EMAIL.');
     return reply(503, {
       ok: false,
       message: 'Formulir sedang tidak dapat mengirim pesan. Silakan hubungi kami lewat WhatsApp.',
     });
   }
 
-  // Simpan ke Sanity dan kirim email bersamaan. Cukup salah satu berhasil: pesan tidak hilang.
+  // Simpan ke D1 dan kirim email bersamaan. Cukup salah satu berhasil: pesan tidak hilang.
   const [stored, emailed] = await Promise.all([
-    submissionsEnabled
-      ? saveSubmission(data).then(
+    pesanEnabled
+      ? savePesan(data).then(
           () => true,
           (err: unknown) => {
-            console.error('[kontak] Gagal menyimpan ke Sanity:', err instanceof Error ? err.message : err);
+            console.error('[kontak] Gagal menyimpan ke D1:', err instanceof Error ? err.message : err);
             return false;
           },
         )
       : false,
-    canEmail ? sendEmail(data, text, html) : false,
+    emailEnabled ? sendEmail(data, text, html) : false,
   ]);
 
   if (!stored && !emailed) {

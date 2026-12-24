@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
 import { loadEnv } from 'vite';
-import vercel from '@astrojs/vercel';
+import cloudflare from '@astrojs/cloudflare';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import sanity from '@sanity/astro';
@@ -29,6 +29,8 @@ const sanityIntegrations = sanityProjectId
         apiVersion: '2025-01-01',
         useCdn: false,
         studioBasePath: '/admin',
+        // Studio dirender statis (routing lewat #hash), jadi tidak ikut masuk bundle worker.
+        studioRouterHistory: 'hash',
       }),
       react(),
     ]
@@ -37,7 +39,11 @@ const sanityIntegrations = sanityProjectId
 export default defineConfig({
   site: siteUrl,
   trailingSlash: 'never',
-  adapter: vercel(),
+  // Cloudflare Workers: halaman statis sebagai assets, /api/kontak di worker.
+  // Foto dioptimasi saat build (Sharp), tanpa binding Cloudflare Images.
+  adapter: cloudflare({ imageService: 'compile' }),
+  // Situs tidak memakai session; tanpa ini adapter membuat KV namespace yang tidak terpakai.
+  session: false,
   integrations: [sitemap({ filter: (page) => !page.includes('/admin') }), ...sanityIntegrations],
   vite: {
     plugins: [tailwindcss()],
@@ -46,11 +52,9 @@ export default defineConfig({
     schema: {
       PUBLIC_SANITY_PROJECT_ID: envField.string({ context: 'client', access: 'public', optional: true }),
       PUBLIC_SANITY_DATASET: envField.string({ context: 'client', access: 'public', default: 'production' }),
-      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Penerima notifikasi formulir kontak. Harus alamat tujuan terverifikasi di Email Routing.
+      // Boleh lebih dari satu, pisahkan dengan koma.
       CONTACT_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
-      CONTACT_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
-      // Token Sanity berizin tulis, untuk menyimpan kiriman formulir kontak.
-      SANITY_WRITE_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Cloudflare Turnstile (anti-bot formulir kontak). Aktif bila keduanya diisi.
       PUBLIC_TURNSTILE_SITE_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
       TURNSTILE_SECRET_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
