@@ -35,7 +35,7 @@ Hasil audit keamanan, alur, dan performa per 21 Desember 2026. Centang item yang
 - [x] **Adapter Cloudflare** (`@astrojs/cloudflare` 15) dan `cloudflare.config.ts`: halaman statis sebagai assets, hanya `/api/kontak` di worker (±170 KB gzip). Header keamanan dipindah dari `vercel.json` ke `public/_headers`, plus HSTS.
 - [x] **Pesan Masuk di D1** (`src/lib/server/pesan.ts`) menggantikan penyimpanan ke Sanity. D1 tertutup dari publik, jadi pengecekan privasi dataset Sanity tidak diperlukan lagi.
 - [x] **Notifikasi lewat Cloudflare Email** (binding `EMAIL`) menggantikan Resend. Tidak perlu akun atau API key tambahan.
-- [x] **Rate limit sungguhan** lewat binding `KONTAK_LIMITER` (3 kiriman/menit/IP, global) menggantikan pembatas di memori.
+- [x] **Rate limit sungguhan** lewat binding `KONTAK_LIMITER` (3 kiriman/menit/IP, dihitung per lokasi Cloudflare) menggantikan pembatas di memori.
 - [x] **Turnstile** (`src/lib/server/turnstile.ts`): widget, verifikasi di server, reset token. Diuji dengan kunci uji Cloudflare.
 - [x] Diuji di runtime Cloudflare lokal: 3 kiriman tersimpan di D1 dan terkirim ke binding email, kiriman ke-4 ditolak (429). `cf deploy --prebuilt --dry-run` lolos dengan semua binding terbaca.
 

@@ -25,8 +25,9 @@ export default defineConfig(() => ({
       DB: bindings.d1({ name: 'intekmultikon-pesan' }),
       // Kirim notifikasi formulir ke alamat tujuan yang sudah diverifikasi di Email Routing.
       EMAIL: bindings.sendEmail({ allowedSenderAddresses: [FORM_SENDER] }),
-      // Maks. 3 kiriman per menit per alamat IP, dihitung di seluruh lokasi Cloudflare.
-      KONTAK_LIMITER: bindings.rateLimit({ namespace: '1001', simple: { limit: 3, period: 60 }, scope: 'global' }),
+      // Maks. 3 kiriman per menit per alamat IP, dihitung per lokasi Cloudflare.
+      // (scope: 'global' hanya tersedia untuk akun Enterprise; deploy ditolak bila dipakai.)
+      KONTAK_LIMITER: bindings.rateLimit({ namespace: '1001', simple: { limit: 3, period: 60 } }),
     },
     observability: { enabled: true },
   },
