@@ -20,6 +20,8 @@ export const site = {
     // TODO: ganti dengan email resmi perusahaan.
     email: '',
     emailPlaceholder: '[EMAIL RESMI]@intekmultikon.com',
+    /** Pengirim email notifikasi formulir. Harus sama dengan FORM_SENDER di cloudflare.config.ts. */
+    formSender: 'web@intekmultikon.com',
     phoneDisplay: '+62 812 9042 6767',
     // TODO: pastikan nomor ini memang nomor WhatsApp resmi.
     whatsapp: '6281290426767',
@@ -56,7 +58,7 @@ export function isOwnHost(host: string): boolean {
 
 /**
  * Boleh diindeks mesin pencari hanya bila SITE_URL adalah domain utama (atau www-nya).
- * Di alamat sementara seperti *.vercel.app, semua halaman diberi noindex.
+ * Di alamat lain seperti *.workers.dev, semua halaman diberi noindex.
  */
 export const indexable = [site.domain, `www.${site.domain}`].includes(new URL(site.url).hostname);
 

@@ -7,17 +7,18 @@ Hasil audit keamanan, alur, dan performa per 21 Desember 2026. Centang item yang
 ### Keamanan
 
 - [x] **Escape JSON-LD.** `JSON.stringify` di `src/layouts/BaseLayout.astro` tidak meng-escape `<`, jadi judul atau ringkasan artikel dari Sanity yang berisi `</script>` bisa menyisipkan skrip. Ganti `<` menjadi `\u003c`.
-- [x] **Header Content-Security-Policy** di `vercel.json`: `object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`.
+- [x] **Header Content-Security-Policy** (kini di `public/_headers`): `object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'`.
 - [x] **Deteksi tautan eksternal** di `src/lib/portable-text.ts` memakai hostname URL, bukan `href.includes('intekmultikon.com')`.
 - [ ] **Perbarui dependensi** dengan `npm audit fix` (tanpa `--force`, karena `--force` menurunkan Astro dan Sanity ke versi 5).
-      _21 Des 2026: `npm audit fix` tidak mengubah apa pun. Paket rentan (`tar`, `path-to-regexp`, `js-yaml`, `svgo`, dll.) dikunci oleh `astro`, `@astrojs/vercel`, dan CLI `sanity`, dan semuanya alat build, bukan kode yang jalan di situs. Cek ulang setelah ketiga paket itu merilis versi baru._
+      _21 Des 2026: `npm audit fix` tidak mengubah apa pun. Paket rentan dikunci oleh dependensi induknya, dan semuanya alat build, bukan kode yang jalan di situs._
+      _24 Des 2026: setelah pindah ke Cloudflare, `tar` dan `path-to-regexp` (dari adapter Vercel) hilang. Tersisa 23 temuan (4 high: `css-select`/`domutils` lewat `svgo` milik Astro, `js-yaml`/`smol-toml` lewat CLI Sanity). Cek ulang setelah `astro` dan `sanity` merilis versi baru._
 
 ### Alur
 
 - [x] **Pesan galat formulir kontak.** Bila server membalas bukan JSON (403, 413, 504), tampilkan pesan yang sesuai, bukan "Koneksi bermasalah".
 - [x] **`id` heading kembar** di artikel. Beri akhiran `-2`, `-3`, dan seterusnya supaya daftar isi melompat ke tempat yang benar.
 - [x] **Halaman Artikel tidak meloncat saat dimuat.** Kartu di luar halaman pertama disembunyikan sejak dari server, bukan baru setelah JavaScript jalan.
-- [x] **Rebuild terjadwal** lewat GitHub Actions setiap hari pukul 00.05 WIB (`.github/workflows/rebuild-terjadwal.yml`), supaya artikel yang dijadwalkan ikut terbit. Baru aktif setelah secret `VERCEL_DEPLOY_HOOK_URL` diisi (lihat Tahap 2).
+- [x] **Rebuild terjadwal** lewat GitHub Actions setiap hari pukul 00.05 WIB (`.github/workflows/rebuild-terjadwal.yml`), supaya artikel yang dijadwalkan ikut terbit. Baru aktif setelah secret `CLOUDFLARE_DEPLOY_HOOK_URL` diisi (lihat Tahap 2).
 
 ### Performa
 
@@ -25,23 +26,34 @@ Hasil audit keamanan, alur, dan performa per 21 Desember 2026. Centang item yang
 - [x] **Foto lokal lebih ringan.** Kualitas WebP diturunkan ke 70; ukuran file turun sekitar 20–25% (mis. `transformer` 2000px: 818 KB → 653 KB).
 - [x] **Preload font Inter** subset latin.
 
-## Tahap 2: butuh akun atau kunci dari pemilik situs
+## Tahap 2: pindah ke Cloudflare dan pengaturan akun
 
-Kode untuk Tahap 2 sudah siap dan aktif dengan sendirinya begitu variabelnya diisi di Vercel. Langkah lengkap ada di README.
+24 Des 2026: hosting pindah dari Vercel ke Cloudflare Workers karena DNS `intekmultikon.com` kini dikelola Cloudflare. Langkah lengkap ada di README.
 
-- [ ] **Isi secret `VERCEL_DEPLOY_HOOK_URL`** di GitHub → Settings → Secrets and variables → Actions, berisi URL deploy hook dari Vercel. Mengaktifkan rebuild harian.
-- [ ] **Isi `SITE_URL`** di Vercel dengan alamat `*.vercel.app` selama domain `intekmultikon.com` masih ditransfer. Setelah domain aktif, ganti ke `https://intekmultikon.com`.
-- [ ] **Proteksi spam formulir: isi `PUBLIC_TURNSTILE_SITE_KEY` dan `TURNSTILE_SECRET_KEY`.**
-      _Kode selesai (`src/lib/server/turnstile.ts`): widget di halaman Kontak, verifikasi di server, token di-reset setiap kiriman. Sudah diuji dengan kunci uji Cloudflare (lolos, gagal, tanpa token)._
-- [ ] **Simpan setiap kiriman formulir: isi `SANITY_WRITE_TOKEN`.**
-      _Kode selesai (`src/lib/server/submissions.ts`, skema "Pesan Masuk" di Studio). Kiriman disimpan dan dikirim lewat email bersamaan; cukup salah satu berhasil. Belum diuji dengan Sanity sungguhan: setelah token diisi, kirim pesan uji dan jalankan pengecekan privasi di README._
-- [ ] **Aktifkan Sanity di produksi** (impor data contoh, CORS origins, `PUBLIC_SANITY_PROJECT_ID` di Vercel). Tanpa ini `/admin` tetap 404.
-- [ ] **Verifikasi domain di Resend** setelah transfer `intekmultikon.com` selesai, supaya email formulir bisa terkirim.
+### Kode (selesai)
+
+- [x] **Adapter Cloudflare** (`@astrojs/cloudflare` 15) dan `cloudflare.config.ts`: halaman statis sebagai assets, hanya `/api/kontak` di worker (±170 KB gzip). Header keamanan dipindah dari `vercel.json` ke `public/_headers`, plus HSTS.
+- [x] **Pesan Masuk di D1** (`src/lib/server/pesan.ts`) menggantikan penyimpanan ke Sanity. D1 tertutup dari publik, jadi pengecekan privasi dataset Sanity tidak diperlukan lagi.
+- [x] **Notifikasi lewat Cloudflare Email** (binding `EMAIL`) menggantikan Resend. Tidak perlu akun atau API key tambahan.
+- [x] **Rate limit sungguhan** lewat binding `KONTAK_LIMITER` (3 kiriman/menit/IP, global) menggantikan pembatas di memori.
+- [x] **Turnstile** (`src/lib/server/turnstile.ts`): widget, verifikasi di server, reset token. Diuji dengan kunci uji Cloudflare.
+- [x] Diuji di runtime Cloudflare lokal: 3 kiriman tersimpan di D1 dan terkirim ke binding email, kiriman ke-4 ditolak (429). `cf deploy --prebuilt --dry-run` lolos dengan semua binding terbaca.
+
+### Pengaturan di Cloudflare dan layanan lain (pemilik situs)
+
+- [ ] **Hapus record DNS lama** untuk `intekmultikon.com` (mis. ke Vercel) sebelum deploy pertama.
+- [ ] **Hubungkan repository di Workers Builds** (build `npm run build`, deploy `npx cf deploy --prebuilt`) dan isi build variables.
+- [ ] **Email Routing**: aktifkan, verifikasi alamat tujuan, buat alamat `…@intekmultikon.com`. Lalu isi secret `CONTACT_TO_EMAIL` dan `contact.email` di `src/config/site.ts`.
+- [ ] **Redirect www → domain utama** lewat template Redirect Rules.
+- [ ] **Turnstile**: buat widget untuk `intekmultikon.com`, isi `PUBLIC_TURNSTILE_SITE_KEY` (build) dan `TURNSTILE_SECRET_KEY` (secret).
+- [ ] **Aktifkan Sanity di produksi**: impor data contoh dulu, CORS origins, lalu `PUBLIC_SANITY_PROJECT_ID` sebagai build variable. Tanpa ini `/admin` tetap 404.
+- [ ] **Deploy hook**: buat di Workers Builds, pasang di webhook Sanity dan secret GitHub `CLOUDFLARE_DEPLOY_HOOK_URL`.
+- [ ] **Matikan project Vercel** setelah situs di Cloudflare berjalan normal.
 
 ## Tahap 3: pengembangan selanjutnya
 
 - [ ] Pratinjau draf untuk editor (Sanity Presentation / visual editing).
 - [ ] Halaman Artikel per nomor dan per kategori (mis. `/artikel/hal/2`), plus feed RSS.
 - [ ] Tes: unit untuk `contactSchema` dan render Portable Text, Playwright untuk formulir kontak, Lighthouse CI.
-- [ ] Vercel Speed Insights untuk mengukur kecepatan dari pengunjung sungguhan.
+- [ ] Cloudflare Web Analytics untuk mengukur kunjungan dan kecepatan dari pengunjung sungguhan (gratis, tanpa cookie).
 - [ ] Pertimbangkan memindahkan Studio ke `*.sanity.studio`, supaya React dan Sanity keluar dari build situs dan `/admin` tidak terbuka di domain utama.
