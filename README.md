@@ -80,6 +80,7 @@ tools/sanity-seed.ts     → pembuat file impor Sanity
    npm run sanity:seed
    npx sanity dataset import sanity-seed.ndjson production --replace
    ```
+   Layanan, proyek, dan penulis langsung terbit. Artikel `[Contoh]` masuk sebagai **draf**: terlihat di Studio sebagai acuan format, tetapi tidak tayang sampai isinya diganti dan di-**Publish** (atau hapus saja).
 6. Buka `http://localhost:4321/admin`, login, lalu undang editor lewat Sanity → **Members**.
 
 ### Agar artikel baru langsung tayang
