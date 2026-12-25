@@ -41,14 +41,18 @@ Hasil audit keamanan, alur, dan performa per 21 Desember 2026. Centang item yang
 
 ### Pengaturan di Cloudflare dan layanan lain (pemilik situs)
 
-- [ ] **Hapus record DNS lama** untuk `intekmultikon.com` (mis. ke Vercel) sebelum deploy pertama.
-- [ ] **Hubungkan repository di Workers Builds** (build `npm run build`, deploy `npx cf deploy --prebuilt`) dan isi build variables.
-- [ ] **Email Routing**: aktifkan, verifikasi alamat tujuan, buat alamat `…@intekmultikon.com`. Lalu isi secret `CONTACT_TO_EMAIL` dan `contact.email` di `src/config/site.ts`.
-- [ ] **Redirect www → domain utama** lewat template Redirect Rules.
+- [x] **Hapus record DNS lama** untuk `intekmultikon.com` (mis. ke Vercel) sebelum deploy pertama.
+- [x] **Hubungkan repository di Workers Builds** (build `npm run build`, deploy `npx cf deploy --prebuilt`) dan isi build variables.
+- [ ] **Sambungkan ulang Git di Workers Builds**: dashboard menampilkan peringatan _disconnected from your Git account_. Tanpa ini merge ke `main` tidak memicu deploy.
+- [x] **Email Routing**: aktif, Gmail tujuan terverifikasi, `info@intekmultikon.com` diteruskan ke Gmail. Secret runtime `CONTACT_TO_EMAIL` terisi dan notifikasi formulir sudah masuk; `contact.email` diisi `info@intekmultikon.com`.
+- [ ] **Alamat `web@intekmultikon.com`** di Email Routing (Send to an email → Gmail tujuan), untuk menangkap balasan nyasar dan bounce notifikasi formulir.
+- [ ] **DMARC**: record TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:info@intekmultikon.com` (langkah B5 di `docs/PANDUAN-DEPLOY.md`).
+- [ ] **Minimum TLS Version 1.2** di SSL/TLS → Edge Certificates (saat ini masih default TLS 1.0).
+- [x] **Redirect www → domain utama** lewat Redirect Rules (record `www` AAAA `100::` proxied) dan **Always Use HTTPS** aktif.
 - [ ] **Turnstile**: buat widget untuk `intekmultikon.com`, isi `PUBLIC_TURNSTILE_SITE_KEY` (build) dan `TURNSTILE_SECRET_KEY` (secret).
 - [ ] **Aktifkan Sanity di produksi**: impor data contoh dulu, CORS origins, lalu `PUBLIC_SANITY_PROJECT_ID` sebagai build variable. Tanpa ini `/admin` tetap 404.
 - [ ] **Deploy hook**: buat di Workers Builds, pasang di webhook Sanity dan secret GitHub `CLOUDFLARE_DEPLOY_HOOK_URL`.
-- [ ] **Matikan project Vercel** setelah situs di Cloudflare berjalan normal.
+- [x] **Matikan project Vercel** setelah situs di Cloudflare berjalan normal.
 
 ## Tahap 3: pengembangan selanjutnya
 
