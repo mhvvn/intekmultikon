@@ -9,6 +9,7 @@ import { site } from '@/config/site';
 import { advantages, legal, missions, team, values, vision } from '@/data/company';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 
+const legalDocs = legal.filter((l) => l.number.trim());
 const description =
   'Konsultan teknik ketenagalistrikan yang terpercaya, inovatif, dan berdampak nyata bagi pembangunan infrastruktur energi Indonesia.';
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -152,18 +153,20 @@ const pad = (n: number) => String(n).padStart(2, '0');
     <p class="mt-[18px] text-[13px]">Foto anggota tim ditambahkan setelah tersedia. Untuk sementara memakai inisial.</p>
   </section>
 
-  <!-- Legalitas -->
-  <section class="wrap pt-20 pb-10">
-    <h2 class="mb-6 text-[28px] leading-9 font-semibold">Legalitas &amp; Sertifikasi</h2>
-    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(230px,1fr))]">
-      {legal.map((l) => (
-        <div class="rounded-xl bg-mist p-[22px]">
-          <div class="font-semibold">{l.title}</div>
-          <div class="text-sm">{l.number}</div>
-        </div>
-      ))}
-    </div>
-  </section>
+  <!-- Legalitas: hanya dokumen yang nomornya sudah diisi. -->
+  {legalDocs.length > 0 && (
+    <section class="wrap pt-20 pb-10">
+      <h2 class="mb-6 text-[28px] leading-9 font-semibold">Legalitas &amp; Sertifikasi</h2>
+      <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(230px,1fr))]">
+        {legalDocs.map((l) => (
+          <div class="rounded-xl bg-mist p-[22px]">
+            <div class="font-semibold">{l.title}</div>
+            <div class="text-sm">{l.number}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
 
   <section class="wrap pt-20 pb-[100px]">
     <CtaBanner

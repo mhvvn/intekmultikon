@@ -21,7 +21,7 @@ cp .env.example .env    # isi bila sudah punya akun Sanity
 npm run dev             # http://localhost:4321
 ```
 
-Tanpa `.env` pun situs berjalan: konten diambil dari data contoh di `src/data/` dan panel `/admin` tidak aktif. `npm run dev` menjalankan runtime Cloudflare secara lokal, jadi formulir kontak benar-benar menyimpan ke D1 lokal (`.cloudflare/state/`) dan email uji ditulis ke `.cloudflare/tmp/email/`, tidak dikirim.
+Tanpa `.env` pun situs berjalan: konten diambil dari data contoh di `src/data/` dan panel `/admin` tidak aktif. Artikel contoh (bertanda `[Contoh]`) hanya tampil di `npm run dev`; build produksi tanpa Sanity menyembunyikan menu, bagian, dan sitemap Artikel, dan `/artikel` menampilkan "Artikel segera hadir" dengan `noindex`. `npm run dev` menjalankan runtime Cloudflare secara lokal, jadi formulir kontak benar-benar menyimpan ke D1 lokal (`.cloudflare/state/`) dan email uji ditulis ke `.cloudflare/tmp/email/`, tidak dikirim.
 
 | Perintah              | Fungsi                                                   |
 | --------------------- | -------------------------------------------------------- |
@@ -30,6 +30,7 @@ Tanpa `.env` pun situs berjalan: konten diambil dari data contoh di `src/data/` 
 | `npm run deploy`      | Build lalu deploy ke Cloudflare (butuh `cf auth login`)  |
 | `npm run preview`     | Pratinjau hasil build                                    |
 | `npm run check`       | Cek tipe TypeScript & Astro                              |
+| `npm test`            | Tes unit (Vitest): validasi formulir dan render artikel  |
 | `npm run format`      | Rapikan kode dengan Prettier                             |
 | `npm run sanity:seed` | Buat `sanity-seed.ndjson` dari data contoh untuk diimpor |
 
@@ -154,11 +155,11 @@ GitHub Actions (`.github/workflows/ci.yml`) menjalankan format check, type check
 
 Data dari perusahaan (cari `TODO` di kode):
 
-- [ ] Email resmi — `src/config/site.ts` (`contact.email`)
+- [x] Email resmi — `src/config/site.ts` (`contact.email`)
 - [ ] Pastikan nomor WhatsApp resmi — `src/config/site.ts` (`contact.whatsapp`)
 - [ ] Tautan LinkedIn / Instagram / YouTube — `src/config/site.ts` (`social`)
-- [ ] Nomor NIB, SBU, sertifikat, asosiasi — `src/data/company.ts` (`legal`)
-- [ ] Artikel asli pengganti artikel bertanda `[Contoh]`
+- [ ] Nomor NIB, SBU, sertifikat, asosiasi — `src/data/company.ts` (`legal`). Nomor kosong tidak ditampilkan; bagian Legalitas muncul setelah minimal satu nomor diisi.
+- [ ] Artikel asli pengganti artikel bertanda `[Contoh]` (lewat Sanity; bagian Artikel otomatis muncul setelah ada artikel terbit)
 - [ ] Narasi studi kasus proyek (baru Panbil yang punya draf), foto proyek dan foto tim
 - [ ] Deskripsi singkat 3 layanan selain Studi Kelayakan (saat ini draf dari developer)
 - [ ] Sumber tiap proyek (perusahaan / tim) — sementara semua "perusahaan"

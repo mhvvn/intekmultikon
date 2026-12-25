@@ -2,10 +2,10 @@
 import { Image } from 'astro:assets';
 import logo from '@/assets/logo/logo-warna.png';
 import { contactEmail, site } from '@/config/site';
-import { getServices } from '@/lib/content';
+import { getServices, hasArticles } from '@/lib/content';
 import Icon, { type IconName } from './Icon.astro';
 
-const services = await getServices();
+const [services, showArticles] = await Promise.all([getServices(), hasArticles()]);
 
 const socials: { label: string; href: string; icon: IconName }[] = [
   { label: 'LinkedIn', href: site.social.linkedin, icon: 'linkedin' as const },
@@ -19,7 +19,7 @@ const companyLinks = [
   { label: 'Proyek', href: '/proyek' },
   { label: 'Artikel', href: '/artikel' },
   { label: 'Kontak', href: '/kontak' },
-];
+].filter((l) => showArticles || l.href !== '/artikel');
 ---
 
 <footer class="bg-mist pt-20">

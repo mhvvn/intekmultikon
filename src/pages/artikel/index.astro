@@ -26,7 +26,12 @@ const tab =
   'h-[42px] cursor-pointer rounded-full bg-mist px-[18px] text-sm font-medium whitespace-nowrap text-navy hover:bg-navy/10 aria-selected:bg-navy aria-selected:text-white';
 ---
 
-<BaseLayout title="Artikel" description={description} image={{ photo: 'solar', alt: '' }}>
+<BaseLayout
+  title="Artikel"
+  description={description}
+  image={{ photo: 'solar', alt: '' }}
+  noindex={articles.length === 0}
+>
   <PageHero
     slot="hero"
     image={{ photo: 'solar', alt: '', position: 'center 35%' }}
@@ -35,148 +40,166 @@ const tab =
     breadcrumbs={[{ label: 'Artikel' }]}
   />
 
-  <section class="wrap pt-[50px]">
-    <form role="search" class="mb-[22px] flex max-w-[640px] gap-2.5" data-article-search>
-      <label class="flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-full bg-mist px-5">
-        <Icon name="search" />
-        <input
-          id="cari"
-          type="search"
-          name="q"
-          aria-label="Cari artikel"
-          placeholder="Cari artikel, misalnya IUPTLU atau arc flash"
-          class="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-navy outline-0 placeholder:text-navy/60"
-        />
-      </label>
-      <button
-        type="submit"
-        class="h-[52px] cursor-pointer rounded-full bg-navy px-7 font-medium text-white hover:bg-navy-dark"
-      >
-        Cari
-      </button>
-    </form>
-    <div role="tablist" aria-label="Kategori artikel" class="no-scrollbar flex gap-2 overflow-x-auto sm:flex-wrap">
-      <button type="button" role="tab" class={tab} aria-selected="true" data-category="">
-        Semua
-      </button>
-      {categories.map((c) => (
-        <button type="button" role="tab" class={tab} aria-selected="false" data-category={c}>
-          {c}
-        </button>
-      ))}
-    </div>
-  </section>
-
-  {featured && (
-    <section class="wrap pt-10" data-featured>
-      <a
-        href={`/artikel/${featured.slug}`}
-        class="group grid overflow-hidden rounded-[20px] bg-navy text-white lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
-      >
-        <Img
-          image={featured.coverImage}
-          class="block size-full min-h-[260px] object-cover lg:min-h-[360px]"
-          sizes="(min-width: 1024px) 720px, 100vw"
-        />
-        <div class="flex flex-col justify-center gap-3.5 px-9 py-10">
-          <div class="flex flex-wrap gap-2">
-            <span class="rounded-full bg-crimson px-3 py-1 text-[12.5px] font-bold">ARTIKEL UTAMA</span>
-            <span class="rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-crimson">
-              {featured.category}
-            </span>
-          </div>
-          <h2 class="text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
-            {featured.title}
-          </h2>
-          <p>{featured.excerpt}</p>
-          <div class="text-sm">
-            {featured.author?.name ?? 'Tim Intekmultikon'} · {formatDate(featured.publishedAt)} ·{' '}
-            {featured.readingMinutes} menit baca
-          </div>
-          <span class="font-semibold text-gold group-hover:underline">Baca Selengkapnya →</span>
-        </div>
-      </a>
-    </section>
-  )}
-
-  <section class="wrap pt-[60px] pb-[100px]">
-    <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div>
-        <h2 class="mb-6 text-[28px] leading-9 font-semibold" data-list-title>
-          Artikel terbaru
-        </h2>
-        <div
-          class="grid gap-x-5 gap-y-7 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]"
-          data-article-list
-          data-per-page={PER_PAGE}
-        >
-          {rest.map((a, i) => (
-            <ArticleCard article={a} variant="grid" hidden={i >= PER_PAGE} />
-          ))}
-          {featured && (
-            <div hidden data-featured-card>
-              <ArticleCard article={featured} variant="grid" />
-            </div>
-          )}
-        </div>
-        <p class="hidden rounded-2xl bg-mist p-8 text-center" data-empty>
-          Tidak ada artikel yang cocok.
-          <button type="button" class="ml-1 cursor-pointer font-semibold text-crimson underline" data-reset>
-            Tampilkan semua
-          </button>
-        </p>
-        <nav aria-label="Halaman artikel" class="mt-12 flex flex-wrap items-center gap-2" data-pagination></nav>
+  {articles.length === 0 ? (
+    <section class="wrap py-[100px] text-center">
+      <h2 class="mb-3 text-[28px] leading-9 font-semibold">Artikel segera hadir</h2>
+      <p class="mx-auto mb-8 max-w-[560px]">
+        Tim kami sedang menyiapkan tulisan tentang regulasi, energi terbarukan, dan sistem tenaga listrik. Sementara
+        itu, silakan lihat layanan kami atau langsung berkonsultasi.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <Button href="/layanan" variant="navy">
+          Lihat Layanan
+        </Button>
+        <Button href="/kontak">Konsultasi Gratis</Button>
       </div>
+    </section>
+  ) : (
+    <>
+      <section class="wrap pt-[50px]">
+        <form role="search" class="mb-[22px] flex max-w-[640px] gap-2.5" data-article-search>
+          <label class="flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-full bg-mist px-5">
+            <Icon name="search" />
+            <input
+              id="cari"
+              type="search"
+              name="q"
+              aria-label="Cari artikel"
+              placeholder="Cari artikel, misalnya IUPTLU atau arc flash"
+              class="min-w-0 flex-1 border-0 bg-transparent text-[15px] text-navy outline-0 placeholder:text-navy/60"
+            />
+          </label>
+          <button
+            type="submit"
+            class="h-[52px] cursor-pointer rounded-full bg-navy px-7 font-medium text-white hover:bg-navy-dark"
+          >
+            Cari
+          </button>
+        </form>
+        <div role="tablist" aria-label="Kategori artikel" class="no-scrollbar flex gap-2 overflow-x-auto sm:flex-wrap">
+          <button type="button" role="tab" class={tab} aria-selected="true" data-category="">
+            Semua
+          </button>
+          {categories.map((c) => (
+            <button type="button" role="tab" class={tab} aria-selected="false" data-category={c}>
+              {c}
+            </button>
+          ))}
+        </div>
+      </section>
 
-      <aside class="flex flex-col gap-[22px]">
-        <div class="rounded-2xl bg-mist p-6">
-          <h3 class="mb-3.5 text-lg font-semibold">Pilihan redaksi</h3>
-          <ol class="grid gap-3.5">
-            {picks.map((a, i) => (
-              <li class="flex gap-3.5">
-                <span class="text-[22px] leading-[26px] font-bold text-crimson">{i + 1}</span>
-                <a href={`/artikel/${a.slug}`} class="leading-[22px] font-medium hover:text-crimson">
-                  {a.title}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </div>
-        {tags.length > 0 && (
-          <div class="rounded-2xl bg-mist p-6">
-            <h3 class="mb-3.5 text-lg font-semibold">Tag</h3>
-            <div class="flex flex-wrap gap-2">
-              {tags.map((t) => (
-                <a
-                  href={`/artikel?q=${encodeURIComponent(t)}#cari`}
-                  class="rounded-full bg-white px-3 py-[3px] text-[13px] font-medium hover:bg-navy hover:text-white"
-                  data-tag={t}
-                >
-                  #{t}
-                </a>
-              ))}
+      {featured && (
+        <section class="wrap pt-10" data-featured>
+          <a
+            href={`/artikel/${featured.slug}`}
+            class="group grid overflow-hidden rounded-[20px] bg-navy text-white lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
+          >
+            <Img
+              image={featured.coverImage}
+              class="block size-full min-h-[260px] object-cover lg:min-h-[360px]"
+              sizes="(min-width: 1024px) 720px, 100vw"
+            />
+            <div class="flex flex-col justify-center gap-3.5 px-9 py-10">
+              <div class="flex flex-wrap gap-2">
+                <span class="rounded-full bg-crimson px-3 py-1 text-[12.5px] font-bold">ARTIKEL UTAMA</span>
+                <span class="rounded-full bg-white px-3 py-1 text-[12.5px] font-semibold text-crimson">
+                  {featured.category}
+                </span>
+              </div>
+              <h2 class="text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
+                {featured.title}
+              </h2>
+              <p>{featured.excerpt}</p>
+              <div class="text-sm">
+                {featured.author?.name ?? 'Tim Intekmultikon'} · {formatDate(featured.publishedAt)} ·{' '}
+                {featured.readingMinutes} menit baca
+              </div>
+              <span class="font-semibold text-gold group-hover:underline">Baca Selengkapnya →</span>
             </div>
+          </a>
+        </section>
+      )}
+
+      <section class="wrap pt-[60px] pb-[100px]">
+        <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div>
+            <h2 class="mb-6 text-[28px] leading-9 font-semibold" data-list-title>
+              Artikel terbaru
+            </h2>
+            <div
+              class="grid gap-x-5 gap-y-7 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]"
+              data-article-list
+              data-per-page={PER_PAGE}
+            >
+              {rest.map((a, i) => (
+                <ArticleCard article={a} variant="grid" hidden={i >= PER_PAGE} />
+              ))}
+              {featured && (
+                <div hidden data-featured-card>
+                  <ArticleCard article={featured} variant="grid" />
+                </div>
+              )}
+            </div>
+            <p class="hidden rounded-2xl bg-mist p-8 text-center" data-empty>
+              Tidak ada artikel yang cocok.
+              <button type="button" class="ml-1 cursor-pointer font-semibold text-crimson underline" data-reset>
+                Tampilkan semua
+              </button>
+            </p>
+            <nav aria-label="Halaman artikel" class="mt-12 flex flex-wrap items-center gap-2" data-pagination></nav>
           </div>
-        )}
-        <div class="rounded-2xl bg-navy p-[26px] text-white">
-          <div class="mb-3 h-[3px] w-8 bg-gold"></div>
-          <h3 class="mb-2 text-lg font-semibold">Punya pertanyaan teknis?</h3>
-          <p class="mb-[18px] text-sm leading-[22px]">Diskusikan langsung dengan tenaga ahli kami.</p>
-          <Button href="/kontak" size="sm" block>
-            Konsultasi Gratis
-          </Button>
+
+          <aside class="flex flex-col gap-[22px]">
+            <div class="rounded-2xl bg-mist p-6">
+              <h3 class="mb-3.5 text-lg font-semibold">Pilihan redaksi</h3>
+              <ol class="grid gap-3.5">
+                {picks.map((a, i) => (
+                  <li class="flex gap-3.5">
+                    <span class="text-[22px] leading-[26px] font-bold text-crimson">{i + 1}</span>
+                    <a href={`/artikel/${a.slug}`} class="leading-[22px] font-medium hover:text-crimson">
+                      {a.title}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            {tags.length > 0 && (
+              <div class="rounded-2xl bg-mist p-6">
+                <h3 class="mb-3.5 text-lg font-semibold">Tag</h3>
+                <div class="flex flex-wrap gap-2">
+                  {tags.map((t) => (
+                    <a
+                      href={`/artikel?q=${encodeURIComponent(t)}#cari`}
+                      class="rounded-full bg-white px-3 py-[3px] text-[13px] font-medium hover:bg-navy hover:text-white"
+                      data-tag={t}
+                    >
+                      #{t}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div class="rounded-2xl bg-navy p-[26px] text-white">
+              <div class="mb-3 h-[3px] w-8 bg-gold"></div>
+              <h3 class="mb-2 text-lg font-semibold">Punya pertanyaan teknis?</h3>
+              <p class="mb-[18px] text-sm leading-[22px]">Diskusikan langsung dengan tenaga ahli kami.</p>
+              <Button href="/kontak" size="sm" block>
+                Konsultasi Gratis
+              </Button>
+            </div>
+          </aside>
         </div>
-      </aside>
-    </div>
-  </section>
-  <!-- Tanpa JavaScript tidak ada tombol halaman, jadi tampilkan semua artikel. -->
-  <noscript>
-    <style is:inline>
-      [data-article][hidden] {
-        display: block !important;
-      }
-    </style>
-  </noscript>
+      </section>
+      {/* Tanpa JavaScript tidak ada tombol halaman, jadi tampilkan semua artikel. */}
+      <noscript>
+        <style is:inline>
+          [data-article][hidden] {
+            display: block !important;
+          }
+        </style>
+      </noscript>
+    </>
+  )}
 </BaseLayout>
 
 <script>

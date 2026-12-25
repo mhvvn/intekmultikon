@@ -36,6 +36,16 @@ const sanityIntegrations = sanityProjectId
     ]
   : [];
 
+// Tanpa Sanity tidak ada artikel asli (artikel contoh hanya untuk pengembangan lokal), jadi
+// halaman /artikel yang kosong dan bertanda noindex tidak dimasukkan ke sitemap.
+/** @param {string} page */
+function sitemapFilter(page) {
+  const path = new URL(page).pathname;
+  if (path.startsWith('/admin')) return false;
+  if (!sanityProjectId && /^\/artikel(\/|$)/.test(path)) return false;
+  return true;
+}
+
 export default defineConfig({
   site: siteUrl,
   trailingSlash: 'never',
@@ -44,7 +54,7 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'compile' }),
   // Situs tidak memakai session; tanpa ini adapter membuat KV namespace yang tidak terpakai.
   session: false,
-  integrations: [sitemap({ filter: (page) => !page.includes('/admin') }), ...sanityIntegrations],
+  integrations: [sitemap({ filter: sitemapFilter }), ...sanityIntegrations],
   vite: {
     plugins: [tailwindcss()],
   },
