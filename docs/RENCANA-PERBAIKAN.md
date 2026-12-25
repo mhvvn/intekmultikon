@@ -43,11 +43,12 @@ Hasil audit keamanan, alur, dan performa per 21 Desember 2026. Centang item yang
 
 - [x] **Hapus record DNS lama** untuk `intekmultikon.com` (mis. ke Vercel) sebelum deploy pertama.
 - [x] **Hubungkan repository di Workers Builds** (build `npm run build`, deploy `npx cf deploy --prebuilt`) dan isi build variables.
-- [ ] **Sambungkan ulang Git di Workers Builds**: dashboard menampilkan peringatan _disconnected from your Git account_. Tanpa ini merge ke `main` tidak memicu deploy.
+- [x] **Sambungan Git di Workers Builds**: peringatan _disconnected from your Git account_ ternyata tidak berpengaruh; merge ke `main` tetap memicu deploy.
 - [x] **Email Routing**: aktif, Gmail tujuan terverifikasi, `info@intekmultikon.com` diteruskan ke Gmail. Secret runtime `CONTACT_TO_EMAIL` terisi dan notifikasi formulir sudah masuk; `contact.email` diisi `info@intekmultikon.com`.
 - [ ] **Alamat `web@intekmultikon.com`** di Email Routing (Send to an email → Gmail tujuan), untuk menangkap balasan nyasar dan bounce notifikasi formulir.
-- [ ] **DMARC**: record TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:info@intekmultikon.com` (langkah B5 di `docs/PANDUAN-DEPLOY.md`).
-- [ ] **Minimum TLS Version 1.2** di SSL/TLS → Edge Certificates (saat ini masih default TLS 1.0).
+- [x] **DMARC**: record TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:info@intekmultikon.com` (langkah B5 di `docs/PANDUAN-DEPLOY.md`).
+- [x] **Minimum TLS Version 1.2** di SSL/TLS → Edge Certificates.
+- [x] **Builds for Preview branches dimatikan**: build pratinjau gagal karena perintah deploy bawaannya tidak membaca `cloudflare.config.ts`, dan Preview URLs memang tidak aktif.
 - [x] **Redirect www → domain utama** lewat Redirect Rules (record `www` AAAA `100::` proxied) dan **Always Use HTTPS** aktif.
 - [ ] **Turnstile**: buat widget untuk `intekmultikon.com`, isi `PUBLIC_TURNSTILE_SITE_KEY` (build) dan `TURNSTILE_SECRET_KEY` (secret).
 - [ ] **Aktifkan Sanity di produksi**: impor data contoh dulu, CORS origins, lalu `PUBLIC_SANITY_PROJECT_ID` sebagai build variable. Tanpa ini `/admin` tetap 404.
