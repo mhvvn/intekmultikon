@@ -158,14 +158,15 @@ Cloudflare → domain → **DNS → Records → Add record**:
 
 ## Bila ada masalah
 
-| Gejala                                               | Penyebab dan solusi                                                                                                                        |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Deploy gagal: domain/hostname sudah punya record DNS | Hapus record A/AAAA/CNAME untuk `intekmultikon.com` (langkah A2), lalu **Retry deployment**.                                               |
-| Build gagal karena versi Node                        | Tambahkan build variable `NODE_VERSION` = `24`, lalu ulangi build.                                                                         |
-| Worker yang dibuat bernama lain                      | Nama Worker harus `intekmultikon-web` (sama dengan `cloudflare.config.ts`). Ubah di pengaturan build, atau beri tahu developer.            |
-| Situs tampil tapi `/kontak` gagal mengirim           | Cek **Workers & Pages → intekmultikon-web → Logs**. Pesan diawali `[kontak]` menjelaskan penyebabnya.                                      |
-| Email notifikasi tidak datang, tapi pesan ada di D1  | `CONTACT_TO_EMAIL` belum diisi di **Runtime** variables (bukan Builds), belum terverifikasi (B1), atau masuk Spam. Pesan tetap aman di D1. |
-| Email ke `info@` tidak diteruskan                    | Pastikan record MX di B2 bertanda centang, tujuan berstatus Verified, dan uji dari akun lain (B4).                                         |
+| Gejala                                                                      | Penyebab dan solusi                                                                                                                                                                                                                                         |
+| --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Deploy gagal: domain/hostname sudah punya record DNS                        | Hapus record A/AAAA/CNAME untuk `intekmultikon.com` (langkah A2), lalu **Retry deployment**.                                                                                                                                                                |
+| Build gagal karena versi Node                                               | Tambahkan build variable `NODE_VERSION` = `24`, lalu ulangi build.                                                                                                                                                                                          |
+| Worker yang dibuat bernama lain                                             | Nama Worker harus `intekmultikon-web` (sama dengan `cloudflare.config.ts`). Ubah di pengaturan build, atau beri tahu developer.                                                                                                                             |
+| Deploy gagal: _local configuration … differs from the remote configuration_ | Pengaturan Worker diubah di dashboard sehingga berbeda dari `cloudflare.config.ts`. Samakan isi `cloudflare.config.ts` dengan perbedaan yang ditampilkan log (beri tahu developer), lalu ulangi build. Jangan pakai `--force` tanpa memeriksa perbedaannya. |
+| Situs tampil tapi `/kontak` gagal mengirim                                  | Cek **Workers & Pages → intekmultikon-web → Logs**. Pesan diawali `[kontak]` menjelaskan penyebabnya.                                                                                                                                                       |
+| Email notifikasi tidak datang, tapi pesan ada di D1                         | `CONTACT_TO_EMAIL` belum diisi di **Runtime** variables (bukan Builds), belum terverifikasi (B1), atau masuk Spam. Pesan tetap aman di D1.                                                                                                                  |
+| Email ke `info@` tidak diteruskan                                           | Pastikan record MX di B2 bertanda centang, tujuan berstatus Verified, dan uji dari akun lain (B4).                                                                                                                                                          |
 
 ---
 
