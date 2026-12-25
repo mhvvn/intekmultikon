@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "deploy": "astro build && cf deploy --prebuilt",
     "check": "astro check",
+    "test": "vitest run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "sanity:seed": "node tools/sanity-seed.ts",
@@ -43,6 +44,7 @@
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "typescript": "^6.0.3",
+    "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
   }
 }
