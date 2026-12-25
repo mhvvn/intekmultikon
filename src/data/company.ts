@@ -62,10 +62,11 @@ export const team = [
   { initials: 'BU', role: 'Lead Teknis Lapangan', name: 'Budi', focus: 'Koordinasi lapangan' },
 ];
 
-// TODO: isi nomor dokumen resmi.
+// TODO: isi nomor dokumen resmi. Dokumen dengan nomor kosong tidak ditampilkan;
+// bila semuanya kosong, bagian Legalitas di halaman Tentang disembunyikan.
 export const legal = [
-  { title: 'NIB / Akta Pendirian', number: '[Nomor menunggu dokumen]' },
-  { title: 'SBU Konsultansi Ketenagalistrikan', number: '[Nomor menunggu dokumen]' },
-  { title: 'Sertifikat Kompetensi Tenaga Ahli', number: '[Nomor menunggu dokumen]' },
-  { title: 'Keanggotaan Asosiasi', number: '[Nomor menunggu dokumen]' },
+  { title: 'NIB / Akta Pendirian', number: '' },
+  { title: 'SBU Konsultansi Ketenagalistrikan', number: '' },
+  { title: 'Sertifikat Kompetensi Tenaga Ahli', number: '' },
+  { title: 'Keanggotaan Asosiasi', number: '' },
 ];

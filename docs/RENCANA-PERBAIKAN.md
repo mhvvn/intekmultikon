@@ -55,10 +55,17 @@ Hasil audit keamanan, alur, dan performa per 21 Desember 2026. Centang item yang
 - [ ] **Deploy hook**: buat di Workers Builds, pasang di webhook Sanity dan secret GitHub `CLOUDFLARE_DEPLOY_HOOK_URL`.
 - [x] **Matikan project Vercel** setelah situs di Cloudflare berjalan normal.
 
+## Konten yang belum final
+
+- [x] **Artikel contoh disembunyikan di produksi.** Artikel `[Contoh]` hanya dipakai saat `npm run dev`. Tanpa artikel terbit, menu, tombol cari, bagian beranda, dan tautan footer Artikel tidak tampil; `/artikel` menampilkan "Artikel segera hadir" dengan `noindex` dan keluar dari sitemap. Semuanya muncul otomatis setelah Sanity aktif dan ada artikel terbit.
+- [x] **Legalitas** hanya menampilkan dokumen yang nomornya sudah diisi di `src/data/company.ts`; bila semuanya kosong, bagian ini disembunyikan.
+- [ ] Data dari perusahaan: nomor legalitas, kepastian nomor WhatsApp, media sosial, foto tim dan proyek (daftar lengkap di README → _Data dari perusahaan_).
+
 ## Tahap 3: pengembangan selanjutnya
 
 - [ ] Pratinjau draf untuk editor (Sanity Presentation / visual editing).
 - [ ] Halaman Artikel per nomor dan per kategori (mis. `/artikel/hal/2`), plus feed RSS.
-- [ ] Tes: unit untuk `contactSchema` dan render Portable Text, Playwright untuk formulir kontak, Lighthouse CI.
+- [x] Tes unit (Vitest, `tests/`): `contactSchema` dan render Portable Text (id heading, escape HTML, tautan eksternal, tautan `javascript:`). Dijalankan di CI.
+- [ ] Tes lanjutan: Playwright untuk alur formulir kontak, Lighthouse CI.
 - [ ] Cloudflare Web Analytics untuk mengukur kunjungan dan kecepatan dari pengunjung sungguhan (gratis, tanpa cookie).
 - [ ] Pertimbangkan memindahkan Studio ke `*.sanity.studio`, supaya React dan Sanity keluar dari build situs dan `/admin` tidak terbuka di domain utama.

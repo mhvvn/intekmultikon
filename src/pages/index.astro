@@ -164,19 +164,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </div>
   </section>
 
-  <!-- Artikel -->
-  <section class="wrap pt-[100px] pb-5">
-    <SectionHeader eyebrow="Artikel Kami" title="Insight & Artikel Terbaru" class="mb-[50px]">
-      <Button slot="action" href="/artikel" variant="navy" class="font-medium">
-        Lihat Semua
-      </Button>
-    </SectionHeader>
-    <div class="flex flex-wrap gap-5">
-      {latestArticles.map((a) => (
-        <ArticleCard article={a} variant="home" />
-      ))}
-    </div>
-  </section>
+  <!-- Artikel: tampil bila sudah ada artikel terbit. -->
+  {latestArticles.length > 0 && (
+    <section class="wrap pt-[100px] pb-5">
+      <SectionHeader eyebrow="Artikel Kami" title="Insight & Artikel Terbaru" class="mb-[50px]">
+        <Button slot="action" href="/artikel" variant="navy" class="font-medium">
+          Lihat Semua
+        </Button>
+      </SectionHeader>
+      <div class="flex flex-wrap gap-5">
+        {latestArticles.map((a) => (
+          <ArticleCard article={a} variant="home" />
+        ))}
+      </div>
+    </section>
+  )}
 
   <section class="wrap py-[100px]">
     <CtaBanner

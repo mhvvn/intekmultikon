@@ -2,8 +2,11 @@
 import { Image } from 'astro:assets';
 import logo from '@/assets/logo/logo-putih.png';
 import { site } from '@/config/site';
+import { hasArticles } from '@/lib/content';
 import Icon from './Icon.astro';
 
+const showArticles = await hasArticles();
+const nav = site.nav.filter((item) => showArticles || item.href !== '/artikel');
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const isActive = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 ---
@@ -28,7 +31,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
       />
     </a>
     <div class="hidden gap-7 lg:flex">
-      {site.nav.map((item) => (
+      {nav.map((item) => (
         <a
           href={item.href}
           class:list={[
@@ -44,13 +47,15 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
   </div>
 
   <div class="flex items-center gap-2 sm:gap-3.5">
-    <a
-      href="/artikel#cari"
-      aria-label="Cari artikel"
-      class="grid size-11 place-items-center rounded-full text-white hover:bg-white/10"
-    >
-      <Icon name="search" />
-    </a>
+    {showArticles && (
+      <a
+        href="/artikel#cari"
+        aria-label="Cari artikel"
+        class="grid size-11 place-items-center rounded-full text-white hover:bg-white/10"
+      >
+        <Icon name="search" />
+      </a>
+    )}
     <a
       href="/kontak"
       class="hidden h-12 items-center rounded-full bg-crimson px-7 font-medium whitespace-nowrap text-white hover:bg-crimson-dark sm:inline-flex"
@@ -76,7 +81,7 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
     class="absolute inset-x-4 top-full max-h-[calc(100dvh-100px)] overflow-y-auto overscroll-contain rounded-2xl bg-white p-3 text-navy shadow-2xl lg:hidden"
   >
     <ul class="grid">
-      {site.nav.map((item) => (
+      {nav.map((item) => (
         <li>
           <a
             href={item.href}

@@ -82,6 +82,12 @@ function mapArticle(raw: Raw<Article> & { author?: Author | null }): Article {
 
 // ---------- Pengambilan data (di-cache selama satu build) ----------
 
+/**
+ * Artikel di src/data hanya contoh (judulnya bertanda [Contoh]), jadi dipakai saat pengembangan
+ * lokal saja. Di build produksi tanpa Sanity tidak ada artikel, dan bagian Artikel disembunyikan.
+ */
+const sampleArticles = import.meta.env.DEV ? fallbackArticles : [];
+
 const cache = new Map<string, Promise<unknown>>();
 function once<T>(key: string, load: () => Promise<T>): Promise<T> {
   if (!cache.has(key)) cache.set(key, load());
@@ -114,9 +120,14 @@ export function getArticles(): Promise<Article[]> {
             `*[_type == "article" && defined(publishedAt) && publishedAt <= now()] | order(publishedAt desc) { ${ARTICLE_FIELDS} }`,
           )
         ).map(mapArticle)
-      : [...fallbackArticles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+      : [...sampleArticles].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
     return list.map((a) => ({ ...a, headings: headingsFrom(a.body) }));
   });
+}
+
+/** Ada artikel terbit? Bila tidak, tautan dan bagian Artikel tidak ditampilkan. */
+export async function hasArticles(): Promise<boolean> {
+  return (await getArticles()).length > 0;
 }
 
 /** Proyek yang memakai layanan tertentu, terbaru dulu. */
