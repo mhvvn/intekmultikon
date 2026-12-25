@@ -17,8 +17,8 @@ export const site = {
   locale: 'id_ID',
 
   contact: {
-    // TODO: ganti dengan email resmi perusahaan.
-    email: '',
+    // Diteruskan ke Gmail perusahaan lewat Cloudflare Email Routing.
+    email: 'info@intekmultikon.com',
     emailPlaceholder: '[EMAIL RESMI]@intekmultikon.com',
     /** Pengirim email notifikasi formulir. Harus sama dengan FORM_SENDER di cloudflare.config.ts. */
     formSender: 'web@intekmultikon.com',

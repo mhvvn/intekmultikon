@@ -133,11 +133,12 @@ Cloudflare → domain → **DNS → Records → Add record**:
 
 ### B6. Sambungkan formulir kontak ke Gmail
 
-1. Cloudflare → **Workers & Pages** → `intekmultikon-web` → **Settings → Variables and Secrets** → **Add**.
-2. Type: **Secret**, Name: `CONTACT_TO_EMAIL`, Value: **alamat Gmail tujuan yang sudah Verified** di B1.
+1. Cloudflare → **Workers & Pages** → `intekmultikon-web` → **Settings** → bagian paling atas **Runtime variables and secrets** → **Add variable**.
+   - **Jangan** di **Builds → Variables and secrets**: nilai di sana hanya terbaca saat build, sehingga formulir tidak menemukan penerima dan email dilewati diam-diam.
+2. Key: `CONTACT_TO_EMAIL`, Value: **alamat Gmail tujuan yang sudah Verified** di B1, lalu **centang kotak Secret**. Variabel biasa yang dibuat dari dashboard bisa terhapus pada deploy berikutnya; secret tetap tersimpan.
    - Bukan `info@intekmultikon.com`: notifikasi hanya bisa dikirim ke alamat yang ada di daftar _Destination addresses_.
    - Lebih dari satu penerima: pisahkan dengan koma, dan semuanya harus terverifikasi.
-3. Simpan. Cloudflare membuat versi baru Worker dengan secret ini.
+3. Centang **Production**, lalu **Add 1 variable and deploy**. Cloudflare membuat versi baru Worker dengan secret ini.
 
 ### B7. Uji formulir
 
@@ -157,14 +158,14 @@ Cloudflare → domain → **DNS → Records → Add record**:
 
 ## Bila ada masalah
 
-| Gejala                                               | Penyebab dan solusi                                                                                                             |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Deploy gagal: domain/hostname sudah punya record DNS | Hapus record A/AAAA/CNAME untuk `intekmultikon.com` (langkah A2), lalu **Retry deployment**.                                    |
-| Build gagal karena versi Node                        | Tambahkan build variable `NODE_VERSION` = `24`, lalu ulangi build.                                                              |
-| Worker yang dibuat bernama lain                      | Nama Worker harus `intekmultikon-web` (sama dengan `cloudflare.config.ts`). Ubah di pengaturan build, atau beri tahu developer. |
-| Situs tampil tapi `/kontak` gagal mengirim           | Cek **Workers & Pages → intekmultikon-web → Logs**. Pesan diawali `[kontak]` menjelaskan penyebabnya.                           |
-| Email notifikasi tidak datang, tapi pesan ada di D1  | `CONTACT_TO_EMAIL` belum diisi, belum terverifikasi (B1), atau masuk Spam. Pesan tetap aman di D1.                              |
-| Email ke `info@` tidak diteruskan                    | Pastikan record MX di B2 bertanda centang, tujuan berstatus Verified, dan uji dari akun lain (B4).                              |
+| Gejala                                               | Penyebab dan solusi                                                                                                                        |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Deploy gagal: domain/hostname sudah punya record DNS | Hapus record A/AAAA/CNAME untuk `intekmultikon.com` (langkah A2), lalu **Retry deployment**.                                               |
+| Build gagal karena versi Node                        | Tambahkan build variable `NODE_VERSION` = `24`, lalu ulangi build.                                                                         |
+| Worker yang dibuat bernama lain                      | Nama Worker harus `intekmultikon-web` (sama dengan `cloudflare.config.ts`). Ubah di pengaturan build, atau beri tahu developer.            |
+| Situs tampil tapi `/kontak` gagal mengirim           | Cek **Workers & Pages → intekmultikon-web → Logs**. Pesan diawali `[kontak]` menjelaskan penyebabnya.                                      |
+| Email notifikasi tidak datang, tapi pesan ada di D1  | `CONTACT_TO_EMAIL` belum diisi di **Runtime** variables (bukan Builds), belum terverifikasi (B1), atau masuk Spam. Pesan tetap aman di D1. |
+| Email ke `info@` tidak diteruskan                    | Pastikan record MX di B2 bertanda centang, tujuan berstatus Verified, dan uji dari akun lain (B4).                                         |
 
 ---
 

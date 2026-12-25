@@ -46,14 +46,16 @@ function emailBody(d: ContactInput) {
   return { text, html };
 }
 
-const recipients = (CONTACT_TO_EMAIL ?? '')
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
-const emailEnabled = Boolean(bindings.EMAIL && recipients.length);
+/** Dibaca per permintaan: nilai secret baru tersedia setelah adaptor menyiapkan env. */
+function getRecipients(): string[] {
+  return (CONTACT_TO_EMAIL ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 /** Notifikasi ke tim. Penerima harus alamat tujuan yang sudah diverifikasi di Email Routing. */
-async function sendEmail(d: ContactInput, text: string, html: string): Promise<boolean> {
+async function sendEmail(d: ContactInput, recipients: string[], text: string, html: string): Promise<boolean> {
   try {
     await bindings.EMAIL!.send({
       from: { name: `Website ${site.name}`, email: site.contact.formSender },
@@ -127,6 +129,12 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
   const data = parsed.data;
   const { text, html } = emailBody(data);
 
+  const recipients = getRecipients();
+  const emailEnabled = Boolean(bindings.EMAIL && recipients.length);
+  if (!emailEnabled) {
+    console.warn(`[kontak] Email dilewati: ${bindings.EMAIL ? 'CONTACT_TO_EMAIL kosong' : 'binding EMAIL tidak ada'}.`);
+  }
+
   if (!emailEnabled && !pesanEnabled) {
     if (import.meta.env.DEV) {
       console.info('[kontak] D1 dan email belum diatur. Isi formulir:\n' + text);
@@ -150,8 +158,12 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
           },
         )
       : false,
-    emailEnabled ? sendEmail(data, text, html) : false,
+    emailEnabled ? sendEmail(data, recipients, text, html) : false,
   ]);
+
+  console.info(
+    `[kontak] Hasil: D1 ${stored ? 'tersimpan' : 'gagal/nonaktif'}, email ${emailed ? 'terkirim' : 'gagal/nonaktif'}.`,
+  );
 
   if (!stored && !emailed) {
     return reply(502, {
