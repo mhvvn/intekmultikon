@@ -36,13 +36,31 @@ const sanityIntegrations = sanityProjectId
     ]
   : [];
 
-// Tanpa Sanity tidak ada artikel asli (artikel contoh hanya untuk pengembangan lokal), jadi
-// halaman /artikel yang kosong dan bertanda noindex tidak dimasukkan ke sitemap.
+/**
+ * Jumlah artikel terbit di Sanity, atau null bila tidak bisa dicek. Dipakai untuk sitemap:
+ * selama belum ada artikel, /artikel hanya berisi "Artikel segera hadir" (noindex).
+ * @returns {Promise<number | null>}
+ */
+async function countPublishedArticles() {
+  if (!sanityProjectId) return 0; // artikel contoh hanya untuk pengembangan lokal
+  const query = 'count(*[_type == "article" && defined(publishedAt) && publishedAt <= now()])';
+  const url = `https://${sanityProjectId}.api.sanity.io/v2025-01-01/data/query/${sanityDataset}?query=${encodeURIComponent(query)}`;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) return null;
+    const { result } = await res.json();
+    return typeof result === 'number' ? result : null;
+  } catch {
+    return null;
+  }
+}
+const hideArticlesInSitemap = (await countPublishedArticles()) === 0;
+
 /** @param {string} page */
 function sitemapFilter(page) {
   const path = new URL(page).pathname;
   if (path.startsWith('/admin')) return false;
-  if (!sanityProjectId && /^\/artikel(\/|$)/.test(path)) return false;
+  if (hideArticlesInSitemap && /^\/artikel(\/|$)/.test(path)) return false;
   return true;
 }
 

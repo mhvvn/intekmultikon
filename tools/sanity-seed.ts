@@ -6,6 +6,9 @@
  *
  * Foto lokal ikut diunggah lewat penanda `_sanityAsset`. Jalankan ulang aman:
  * dokumen memakai _id tetap, jadi impor dengan `--replace` menimpa isi lama.
+ *
+ * Artikel di src/data hanya contoh (bertanda [Contoh]), jadi diimpor sebagai draf: terlihat
+ * di Studio sebagai acuan format, tetapi tidak tayang di situs sampai diganti dan di-Publish.
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -108,7 +111,7 @@ for (const [id, a] of authors) {
 for (const a of articles) {
   docs.push(
     clean({
-      _id: `article-${a.slug}`,
+      _id: `drafts.article-${a.slug}`,
       _type: 'article',
       title: a.title,
       slug: slug(a.slug),
