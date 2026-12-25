@@ -21,8 +21,10 @@ export default defineConfig(() => ({
       htmlHandling: 'drop-trailing-slash',
     },
     env: {
-      // Pesan Masuk dari formulir kontak. Dibuat otomatis saat deploy pertama.
-      DB: bindings.d1({ name: 'intekmultikon-pesan' }),
+      // Pesan Masuk dari formulir kontak: database D1 `intekmultikon-pesan`.
+      // Dirujuk dengan ID (bukan nama) supaya sama dengan konfigurasi yang disimpan dashboard;
+      // bila berbeda, `cf deploy` membatalkan upload karena dianggap konflik.
+      DB: bindings.d1({ id: '6749d07c-b5eb-4044-8194-836cd79c9174' }),
       // Kirim notifikasi formulir ke alamat tujuan yang sudah diverifikasi di Email Routing.
       EMAIL: bindings.sendEmail({ allowedSenderAddresses: [FORM_SENDER] }),
       // Maks. 3 kiriman per menit per alamat IP, dihitung per lokasi Cloudflare.
