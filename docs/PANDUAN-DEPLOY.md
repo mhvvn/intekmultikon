@@ -156,6 +156,41 @@ Cloudflare → domain → **DNS → Records → Add record**:
 
 ---
 
+## Bagian C: Turnstile (anti-bot formulir kontak)
+
+Turnstile adalah verifikasi pengganti CAPTCHA dari Cloudflare, gratis. Pengunjung biasa umumnya tidak perlu mengklik apa pun. Kodenya sudah ada di situs dan aktif sendiri bila kedua kunci di bawah diisi.
+
+### C1. Buat widget
+
+1. Di dashboard Cloudflare, buka **Turnstile** (cari "Turnstile" di kotak pencarian dashboard bila tidak terlihat di menu samping), lalu **Add widget**.
+2. Isi:
+   - **Widget name**: `Formulir kontak intekmultikon`
+   - **Hostname**: `intekmultikon.com`. Cukup domain utama, karena `www` sudah diarahkan ke sana.
+   - **Widget mode**: **Managed** (disarankan).
+   - **Pre-clearance**: **No**.
+3. Klik **Create**. Cloudflare menampilkan **Site Key** dan **Secret Key**. Site Key boleh terlihat publik, sedangkan Secret Key rahasia dan jangan dikirim lewat chat atau email.
+
+### C2. Isi kunci di Worker
+
+Buka **Workers & Pages → intekmultikon-web → Settings**. Kedua kunci ditaruh di bagian yang **berbeda**:
+
+| Nama                        | Bagian                              | Jenis      | Isi        |
+| --------------------------- | ----------------------------------- | ---------- | ---------- |
+| `TURNSTILE_SECRET_KEY`      | **Variables and secrets** (runtime) | **Secret** | Secret Key |
+| `PUBLIC_TURNSTILE_SITE_KEY` | **Build → Variables and secrets**   | Text       | Site Key   |
+
+Site Key dibaca saat build, sehingga perubahan baru tampil setelah build berikutnya. Jalankan build ulang dengan **Deployments → build terakhir → Retry build**, atau Publish apa saja di `/admin`.
+
+### C3. Uji
+
+1. Buka `https://intekmultikon.com/kontak`. Di atas tombol **Kirim** harus muncul kotak verifikasi Cloudflare.
+2. Kirim pesan uji seperti di B7. Pesan harus tetap masuk ke D1 dan Gmail.
+3. Bila gagal, cek **Logs**. Pesan `[kontak] Turnstile menolak token: …` menyebut kode errornya.
+
+> Selama kunci belum diisi, formulir tetap bekerja tanpa Turnstile, hanya dilindungi pembatas 3 kiriman per menit per IP.
+
+---
+
 ## Bila ada masalah
 
 | Gejala                                                                      | Penyebab dan solusi                                                                                                                                                                                                                                         |
@@ -167,6 +202,9 @@ Cloudflare → domain → **DNS → Records → Add record**:
 | Situs tampil tapi `/kontak` gagal mengirim                                  | Cek **Workers & Pages → intekmultikon-web → Logs**. Pesan diawali `[kontak]` menjelaskan penyebabnya.                                                                                                                                                       |
 | Email notifikasi tidak datang, tapi pesan ada di D1                         | `CONTACT_TO_EMAIL` belum diisi di **Runtime** variables (bukan Builds), belum terverifikasi (B1), atau masuk Spam. Pesan tetap aman di D1.                                                                                                                  |
 | Email ke `info@` tidak diteruskan                                           | Pastikan record MX di B2 bertanda centang, tujuan berstatus Verified, dan uji dari akun lain (B4).                                                                                                                                                          |
+| Kotak Turnstile tidak muncul di `/kontak`                                   | `PUBLIC_TURNSTILE_SITE_KEY` harus di **Build** variables (bukan runtime), lalu build ulang (C2).                                                                                                                                                            |
+| Kotak Turnstile menampilkan error domain                                    | Hostname `intekmultikon.com` belum ditambahkan di widget (C1).                                                                                                                                                                                              |
+| Setiap kiriman ditolak "Verifikasi keamanan gagal"                          | `TURNSTILE_SECRET_KEY` salah atau berasal dari widget lain. Log menampilkan `invalid-input-secret`. Salin ulang Secret Key dari widget yang sama dengan Site Key.                                                                                           |
 
 ---
 
@@ -176,5 +214,5 @@ Langkah lanjutan ada di `README.md` dan `docs/RENCANA-PERBAIKAN.md`:
 
 - Isi email resmi di `src/config/site.ts` (`contact.email`) supaya tampil di situs.
 - Aktifkan Sanity (impor data, CORS, build variable `PUBLIC_SANITY_PROJECT_ID`).
-- Pasang Turnstile.
+- Pasang Turnstile (Bagian C).
 - Buat deploy hook untuk webhook Sanity dan rebuild harian.

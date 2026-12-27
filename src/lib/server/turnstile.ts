@@ -8,7 +8,13 @@ import { TURNSTILE_SECRET_KEY } from 'astro:env/server';
 /** Nama kolom yang otomatis ditambahkan widget Turnstile ke formulir. */
 export const TURNSTILE_FIELD = 'cf-turnstile-response';
 
-export const turnstileEnabled = Boolean(PUBLIC_TURNSTILE_SITE_KEY && TURNSTILE_SECRET_KEY);
+/**
+ * Dibaca per permintaan, bukan sekali saat modul dimuat: secret dari astro:env baru terisi
+ * setelah adapter Cloudflare menerima permintaan pertama (sama seperti CONTACT_TO_EMAIL).
+ */
+export function isTurnstileEnabled(): boolean {
+  return Boolean(PUBLIC_TURNSTILE_SITE_KEY && TURNSTILE_SECRET_KEY);
+}
 
 /**
  * "lolos": token sah. "gagal": token kosong, kedaluwarsa, atau palsu.
