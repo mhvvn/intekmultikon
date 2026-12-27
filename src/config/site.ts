@@ -29,6 +29,13 @@ export const site = {
     address: 'Ruko Buana Central Park, Town House Lexington No 31-32, Tembesi, Kota Batam, Kepulauan Riau',
     mapsUrl:
       'https://www.google.com/maps/search/?api=1&query=Ruko+Buana+Central+Park+Town+House+Lexington+Tembesi+Batam',
+    /**
+     * Titik pada peta di halaman Kontak (Google Maps tertanam, tanpa API key). Bisa berupa alamat
+     * atau koordinat "lat,lng". Koordinat lebih tepat: di Google Maps klik kanan titik kantor,
+     * lalu klik angka koordinat yang muncul untuk menyalinnya.
+     */
+    // TODO: ganti dengan koordinat kantor; alamat ini menampilkan area Buana Central Park tanpa pin.
+    mapsEmbedQuery: 'Ruko Buana Central Park, Tembesi, Batam',
     hours: 'Senin–Jumat, 08.00–17.00 WIB',
   },
 

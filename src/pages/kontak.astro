@@ -14,6 +14,9 @@ const input =
   'h-[50px] rounded-xl border-0 bg-white px-4 text-[15px] font-normal text-navy outline-offset-1 focus:outline-2 focus:outline-navy aria-invalid:outline-2 aria-invalid:outline-crimson';
 const error = 'hidden text-[13px] font-medium text-crimson';
 
+// Peta Google Maps tertanam: menampilkan titik kantor langsung, tanpa API key.
+const mapsEmbedUrl = `https://maps.google.com/maps?q=${encodeURIComponent(site.contact.mapsEmbedQuery)}&z=17&hl=id&output=embed`;
+
 const info = [
   { icon: 'pin' as const, label: 'Alamat', value: site.contact.address, href: site.contact.mapsUrl },
   {
@@ -223,41 +226,23 @@ const info = [
             ))}
           </ul>
         </div>
-        <div class="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[20px] bg-navy text-center text-white">
-          <svg
-            aria-hidden="true"
-            width="100%"
-            height="100%"
-            viewBox="0 0 400 300"
-            preserveAspectRatio="none"
-            class="absolute inset-0"
+        <div class="relative aspect-[4/3] overflow-hidden rounded-[20px] bg-mist">
+          <iframe
+            src={mapsEmbedUrl}
+            title={`Peta lokasi kantor ${site.name}`}
+            class="absolute inset-0 size-full border-0"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+          <Button
+            href={site.contact.mapsUrl}
+            variant="navy"
+            external
+            class="absolute bottom-3 left-3 h-10 px-5 text-sm shadow-lg"
           >
-            <path
-              d="M0 80 H400 M0 190 H400 M120 0 V300 M290 0 V300 M0 260 L400 40"
-              stroke="#C5A028"
-              stroke-width="4"
-              fill="none"
-            ></path>
-          </svg>
-          <div class="relative">
-            <svg
-              aria-hidden="true"
-              width="44"
-              height="44"
-              viewBox="0 0 24 24"
-              fill="#C41E3A"
-              stroke="#FFFFFF"
-              stroke-width="1.2"
-              class="mx-auto"
-            >
-              <path d="M12 22s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"></path>
-              <circle cx="12" cy="10" r="2.5" fill="#FFFFFF"></circle>
-            </svg>
-            <div class="mt-1.5 mb-3 font-semibold">Peta lokasi kantor</div>
-            <Button href={site.contact.mapsUrl} variant="white" external class="h-10 px-5 text-sm">
-              Buka di Google Maps
-            </Button>
-          </div>
+            Buka di Google Maps
+          </Button>
         </div>
       </aside>
     </div>
