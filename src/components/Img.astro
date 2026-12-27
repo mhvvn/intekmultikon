@@ -31,7 +31,11 @@ const {
 const altText = alt ?? image.alt;
 const style = image.position ? `object-position: ${image.position}` : undefined;
 const local = image.photo ? photos[image.photo] : undefined;
-const usableWidths = local ? widths.filter((w) => w <= local.width) : [];
+// Lebar yang melebihi foto asli dibuang, lalu lebar asli ditambahkan sebagai ukuran terbesar.
+// Tanpa itu foto 1920px hanya tersedia sampai 1600px dan tampak buram di layar lebar atau HiDPI.
+const usableWidths = local
+  ? [...new Set([...widths.filter((w) => w < local.width), local.width])].sort((a, b) => a - b)
+  : [];
 const remote = !local && image.sanity ? sanityImageAttrs(image.sanity, widths) : undefined;
 ---
 
@@ -39,9 +43,9 @@ const remote = !local && image.sanity ? sanityImageAttrs(image.sanity, widths) :
   <Image
     src={local}
     alt={altText}
-    widths={usableWidths.length ? usableWidths : [local.width]}
+    widths={usableWidths}
     sizes={sizes}
-    quality={70}
+    quality={80}
     class={className}
     style={style}
     loading={eager ? 'eager' : 'lazy'}

@@ -32,7 +32,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       align="center"
       class="mb-14"
     />
-    <div class="flex flex-col gap-6">
+    <div class="flex flex-col gap-6" data-reveal-stagger>
       {services.map((s) => (
         <article class="grid overflow-hidden rounded-2xl bg-mist md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div class="flex flex-col gap-4 bg-navy px-[34px] py-9 text-white">
@@ -63,10 +63,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
         align="center"
         class="mb-14 [&_span]:font-semibold"
       />
-      <ol class="grid gap-5 md:grid-cols-5">
+      <ol class="grid gap-5 md:grid-cols-5" data-reveal-stagger>
         {generalProcess.map((step, i) => (
           <li class="rounded-xl bg-white px-[22px] py-[26px] text-navy">
-            <div class="grid size-11 place-items-center rounded-full bg-gold font-bold">{i + 1}</div>
+            <div class="grid size-11 place-items-center rounded-full bg-crimson font-bold text-white">{i + 1}</div>
             <h3 class="mt-[18px] mb-1.5 text-lg leading-[26px] font-semibold">{step.title}</h3>
             <p class="text-sm leading-[22px]">{step.description}</p>
           </li>

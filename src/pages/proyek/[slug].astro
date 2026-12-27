@@ -48,6 +48,7 @@ const hasStory = Boolean(p.background || p.scope?.length || p.result);
 
   <section class="wrap pt-[30px]">
     <dl
+      data-reveal
       class="grid grid-cols-2 overflow-hidden rounded-2xl bg-navy text-white md:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]"
       style={`--n: ${meta.length}`}
     >
@@ -61,7 +62,7 @@ const hasStory = Boolean(p.background || p.scope?.length || p.result);
   </section>
 
   <section class="wrap pt-[70px] pb-[60px]">
-    <div class="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div class="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_360px]" data-reveal-stagger>
       <article>
         {p.draftNote && <p class="mb-7 border-l-[3px] border-crimson bg-mist px-4 py-3 text-sm">{p.draftNote}</p>}
         {hasStory ? (
@@ -153,6 +154,7 @@ const hasStory = Boolean(p.background || p.scope?.length || p.result);
   <section class="wrap pt-[30px] pb-[100px]">
     <nav
       aria-label="Proyek sebelumnya dan berikutnya"
+      data-reveal
       class="mb-[60px] flex flex-wrap items-center justify-between gap-4 border-y-2 border-mist py-5"
     >
       {prev ? (
@@ -169,7 +171,7 @@ const hasStory = Boolean(p.background || p.scope?.length || p.result);
       )}
     </nav>
     <h2 class="heading-md mb-7">Proyek lainnya</h2>
-    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]" data-reveal-stagger>
       {others.map((o) => (
         <ProjectCard project={o} variant="compact" />
       ))}

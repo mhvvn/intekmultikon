@@ -45,7 +45,7 @@ const info = [
   />
 
   <section class="wrap pt-20 pb-[60px]">
-    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" data-reveal-stagger>
       <form
         id="formulir"
         method="post"
@@ -204,7 +204,10 @@ const info = [
           <ul class="grid gap-5">
             {info.map((i) => (
               <li class="flex gap-3.5">
-                <span aria-hidden="true" class="grid size-11 shrink-0 place-items-center rounded-xl bg-gold text-navy">
+                <span
+                  aria-hidden="true"
+                  class="grid size-11 shrink-0 place-items-center rounded-xl bg-crimson text-white"
+                >
                   <Icon name={i.icon} />
                 </span>
                 <span>
@@ -249,7 +252,10 @@ const info = [
   </section>
 
   <section class="wrap pb-[100px]">
-    <div class="flex flex-wrap items-center justify-between gap-5 rounded-[20px] bg-navy px-9 py-[34px] text-white">
+    <div
+      class="flex flex-wrap items-center justify-between gap-5 rounded-[20px] bg-navy px-9 py-[34px] text-white"
+      data-reveal
+    >
       <div>
         <div class="text-2xl leading-8 font-semibold">Butuh respons cepat?</div>
         <div>Chat langsung dengan tim kami lewat WhatsApp pada jam kerja.</div>

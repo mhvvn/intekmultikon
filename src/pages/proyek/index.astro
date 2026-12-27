@@ -38,6 +38,7 @@ const label = 'text-[13px] font-semibold';
     </SectionHeader>
 
     <form
+      data-reveal
       class="mb-9 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-mist px-5 py-[18px]"
       aria-label="Filter proyek"
       data-project-filter
@@ -80,7 +81,11 @@ const label = 'text-[13px] font-semibold';
       </label>
     </form>
 
-    <div class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))]" data-project-list>
+    <div
+      class="grid gap-5 [grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))]"
+      data-project-list
+      data-reveal-stagger
+    >
       {projects.map((p) => (
         <ProjectCard project={p} variant="grid" />
       ))}
