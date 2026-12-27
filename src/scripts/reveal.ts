@@ -3,7 +3,7 @@
  *
  * - `data-reveal`: elemen itu sendiri muncul (memudar dan naik sedikit).
  * - `data-reveal-stagger`: anak-anak langsungnya muncul berurutan. Jeda antar-anak bisa diatur
- *   lewat nilainya dalam detik, mis. `data-reveal-stagger="0.2"` (bawaan 0,12).
+ *   lewat nilainya dalam detik, mis. `data-reveal-stagger="0.25"` (bawaan 0,15).
  *
  * Elemen hanya disembunyikan bila skrip di <head> BaseLayout memasang kelas `reveal` pada <html>,
  * yaitu bila pengunjung tidak memilih gerak dikurangi. Bila skrip ini terlambat lebih dari 3 detik,
@@ -17,12 +17,15 @@ const root = document.documentElement;
 if (root.classList.contains('reveal')) {
   root.dataset.revealReady = '';
 
-  const show = (elements: Element[], step = 0.12) =>
+  // Kurva `ease` standar: mulai pelan, bergerak merata, berhenti halus. Kurva ease-out yang tajam
+  // (mis. 0.22, 1, 0.36, 1) membuat elemen tampil 40% dalam 10% waktu pertama, sehingga terasa
+  // meloncat dan patah-patah saat beberapa elemen muncul bergantian.
+  const show = (elements: Element[], step = 0.15) =>
     elements.forEach((el, i) =>
       animate(
         el,
         { opacity: [0, 1], transform: ['translateY(32px)', 'none'] },
-        { duration: 0.9, delay: i * step, ease: [0.22, 1, 0.36, 1] },
+        { duration: 1.1, delay: i * step, ease: [0.25, 0.1, 0.25, 1] },
       ),
     );
 
