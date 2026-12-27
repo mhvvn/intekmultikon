@@ -44,7 +44,7 @@ const faqJsonLd = s.faq?.length
   />
 
   <section class="wrap pt-[90px] pb-10">
-    <div class="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_380px]">
+    <div class="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_380px]" data-reveal-stagger>
       <div>
         <Eyebrow>Layanan {pad(s.order)}</Eyebrow>
         <h2 class="heading-lg mt-[18px] mb-5 md:text-[44px] md:leading-[52px]">{s.headline ?? s.title}</h2>
@@ -91,7 +91,7 @@ const faqJsonLd = s.faq?.length
 
   <section class="wrap pt-[70px] pb-10">
     <h2 class="heading-md mb-8">Ruang lingkup</h2>
-    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]" data-reveal-stagger>
       {s.scope.map((item, i) => (
         <div class="flex items-start gap-4 rounded-xl bg-mist p-[22px]">
           <span class="grid size-10 shrink-0 place-items-center rounded-[10px] bg-navy text-sm font-semibold text-white">
@@ -111,7 +111,7 @@ const faqJsonLd = s.faq?.length
       <div class="wrap">
         <Eyebrow class="font-semibold">Alur Kerja</Eyebrow>
         <h2 class="heading-md mt-[18px] mb-10">Lima tahap menuju laporan final</h2>
-        <ol class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]">
+        <ol class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]" data-reveal-stagger>
           {s.process.map((step, i) => (
             <li class="border-t-[3px] border-gold pt-[18px]">
               <div class="text-[13px] font-semibold text-gold">TAHAP {i + 1}</div>
@@ -126,13 +126,13 @@ const faqJsonLd = s.faq?.length
 
   {related.length ? (
     <section class="wrap pt-[90px] pb-[30px]">
-      <div class="mb-9 flex flex-wrap items-end justify-between gap-6">
+      <div class="mb-9 flex flex-wrap items-end justify-between gap-6" data-reveal>
         <h2 class="heading-md">Proyek terkait</h2>
         <Button href="/proyek" variant="navy" class="font-medium">
           Lihat Semua Proyek
         </Button>
       </div>
-      <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
+      <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]" data-reveal-stagger>
         {related.map((p) => (
           <ProjectCard project={p} variant="tile" />
         ))}
@@ -141,7 +141,7 @@ const faqJsonLd = s.faq?.length
   ) : null}
 
   {s.faq?.length ? (
-    <section class="wrap max-w-[900px] pt-[70px] pb-[30px]">
+    <section class="wrap max-w-[900px] pt-[70px] pb-[30px]" data-reveal-stagger>
       <h2 class="heading-md mb-6">Pertanyaan umum</h2>
       {s.faq.map((f, i) => (
         <details class="group border-b-2 border-mist py-[18px]" open={i === 0}>
@@ -162,7 +162,7 @@ const faqJsonLd = s.faq?.length
 
   <section class="wrap pt-[70px] pb-[100px]">
     <h2 class="mb-5 text-2xl leading-8 font-semibold">Layanan lainnya</h2>
-    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]">
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(280px,1fr))]" data-reveal-stagger>
       {others.map((o) => (
         <a
           href={`/layanan/${o.slug}`}

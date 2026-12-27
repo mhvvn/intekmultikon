@@ -28,7 +28,7 @@ export interface SanityImage {
 /** URL gambar Sanity dengan format otomatis (WebP/AVIF) dan lebar tertentu. */
 export function sanityImageUrl(image: SanityImageSource, width = 1600): string | undefined {
   if (!builder) return undefined;
-  return builder.image(image).width(width).fit('max').auto('format').url();
+  return builder.image(image).width(width).fit('max').quality(80).auto('format').url();
 }
 
 /** Ukuran gambar setelah crop, dibaca dari ID aset, mis. "image-abc123-2000x1500-jpg". */
@@ -51,8 +51,10 @@ export function sanityImageAttrs(
 ): { src: string; srcset: string; width?: number; height?: number } | undefined {
   const size = sanityImageSize(image);
   const sorted = [...widths].sort((a, b) => a - b);
-  const usable = size ? sorted.filter((w) => w <= size.width) : sorted;
-  const list = usable.length ? usable : [size?.width ?? sorted[0] ?? 1200];
+  // Lebar yang melebihi gambar asli dibuang, lalu lebar asli ditambahkan sebagai ukuran terbesar
+  // (tanpa itu gambar 1920px hanya tersedia sampai 1600px dan tampak buram di layar HiDPI).
+  const list = size ? [...new Set([...sorted.filter((w) => w < size.width), size.width])] : sorted;
+  if (!list.length) list.push(1200);
   const urls = list.flatMap((w) => {
     const url = sanityImageUrl(image, w);
     return url ? [{ w, url }] : [];

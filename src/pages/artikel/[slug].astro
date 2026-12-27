@@ -185,7 +185,7 @@ const articleJsonLd = {
   {related.length > 0 && (
     <section class="wrap pt-[30px] pb-[100px]">
       <h2 class="heading-md mb-7">Artikel terkait</h2>
-      <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]">
+      <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]" data-reveal-stagger>
         {related.map((r) => (
           <ArticleCard article={r} variant="related" />
         ))}

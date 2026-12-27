@@ -5,6 +5,9 @@
  * - `data-reveal-stagger`: anak-anak langsungnya muncul berurutan. Jeda antar-anak bisa diatur
  *   lewat nilainya dalam detik, mis. `data-reveal-stagger="0.25"` (bawaan 0,15).
  *
+ * Setiap elemen dipantau sendiri-sendiri, jadi daftar yang sangat panjang (mis. 19 kartu proyek di
+ * ponsel) tetap muncul bertahap saat digulir. Anak yang masuk layar bersamaan diberi jeda berurutan.
+ *
  * Elemen hanya disembunyikan bila skrip di <head> BaseLayout memasang kelas `reveal` pada <html>,
  * yaitu bila pengunjung tidak memilih gerak dikurangi. Bila skrip ini terlambat lebih dari 3 detik,
  * kelas itu dilepas lagi sehingga konten tetap terlihat tanpa animasi.
@@ -20,23 +23,44 @@ if (root.classList.contains('reveal')) {
   // Kurva `ease` standar: mulai pelan, bergerak merata, berhenti halus. Kurva ease-out yang tajam
   // (mis. 0.22, 1, 0.36, 1) membuat elemen tampil 40% dalam 10% waktu pertama, sehingga terasa
   // meloncat dan patah-patah saat beberapa elemen muncul bergantian.
-  const show = (elements: Element[], step = 0.15) =>
-    elements.forEach((el, i) =>
-      animate(
-        el,
-        { opacity: [0, 1], transform: ['translateY(32px)', 'none'] },
-        { duration: 1.1, delay: i * step, ease: [0.25, 0.1, 0.25, 1] },
-      ),
+  const show = (el: Element, delay = 0) =>
+    animate(
+      el,
+      { opacity: [0, 1], transform: ['translateY(32px)', 'none'] },
+      { duration: 1.1, delay, ease: [0.25, 0.1, 0.25, 1] },
     );
 
-  // Terpicu setelah elemen melewati 15% bagian bawah layar dan seperlimanya sudah terlihat,
-  // supaya animasinya berlangsung saat pengunjung memang sedang melihat bagian itu.
-  // Callback tanpa nilai kembali = sekali saja.
-  const options = { margin: '0px 0px -15% 0px', amount: 0.2 } as const;
-  inView('[data-reveal]', (el) => show([el]), options);
+  // Anak dari kelompok yang sama yang masuk layar dalam selang 150 ms dianggap satu gelombang
+  // dan diberi jeda berurutan (paling banyak 8 langkah, supaya kartu terakhir tidak menunggu lama).
+  const waves = new WeakMap<Element, { time: number; count: number }>();
+  const staggerDelay = (group: HTMLElement) => {
+    const step = Number(group.dataset.revealStagger) || 0.15;
+    const now = performance.now();
+    const wave = waves.get(group);
+    if (!wave || now - wave.time > 150) {
+      waves.set(group, { time: now, count: 1 });
+      return 0;
+    }
+    wave.time = now;
+    return Math.min(wave.count++, 8) * step;
+  };
+
+  // Terpicu saat tepi atas elemen melewati 15% bagian bawah layar, supaya animasinya berlangsung
+  // saat pengunjung memang sedang melihat bagian itu. Callback tanpa nilai kembali = sekali saja.
+  const options = { margin: '0px 0px -15% 0px' } as const;
   inView(
-    '[data-reveal-stagger]',
-    (el) => show([...el.children], Number((el as HTMLElement).dataset.revealStagger) || undefined),
+    '[data-reveal]',
+    (el) => {
+      show(el);
+    },
+    options,
+  );
+  inView(
+    '[data-reveal-stagger] > *',
+    (el) => {
+      const group = el.parentElement;
+      show(el, group ? staggerDelay(group) : 0);
+    },
     options,
   );
 }

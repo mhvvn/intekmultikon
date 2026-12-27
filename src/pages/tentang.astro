@@ -26,7 +26,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   <!-- Profil -->
   <section class="wrap py-[100px]">
-    <div class="flex flex-wrap items-center gap-x-16 gap-y-12">
+    <div class="flex flex-wrap items-center gap-x-16 gap-y-12" data-reveal-stagger>
       <div class="flex-[1_1_460px]">
         <Eyebrow>Profil Perusahaan</Eyebrow>
         <h2 class="heading-lg mt-[18px] mb-[22px]">Konsultan keteknikan untuk infrastruktur energi Indonesia</h2>
@@ -64,7 +64,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   <!-- Visi & misi -->
   <section class="mx-2.5 rounded-[20px] bg-navy py-[90px] text-white">
-    <div class="wrap flex flex-wrap gap-x-20 gap-y-12">
+    <div class="wrap flex flex-wrap gap-x-20 gap-y-12" data-reveal-stagger>
       <div class="flex-[1_1_420px]">
         <Eyebrow class="font-semibold">Visi</Eyebrow>
         <p class="mt-[22px] text-[26px] leading-[38px] font-semibold tracking-[-0.5px] md:text-[30px] md:leading-[42px]">
@@ -93,10 +93,10 @@ const pad = (n: number) => String(n).padStart(2, '0');
       align="center"
       class="mb-[50px]"
     />
-    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]">
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(260px,1fr))]" data-reveal-stagger>
       {values.map((v) => (
         <div class="rounded-xl bg-navy px-[26px] py-[30px] text-white">
-          <div class="grid size-[52px] place-items-center rounded-[14px] bg-gold text-xl font-bold text-navy">
+          <div class="grid size-[52px] place-items-center rounded-[14px] bg-crimson text-xl font-bold text-white">
             {v.title[0]}
           </div>
           <h3 class="mt-[22px] mb-2 text-xl leading-7 font-semibold">{v.title}</h3>
@@ -113,7 +113,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         Lihat Layanan
       </Button>
     </SectionHeader>
-    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))]">
+    <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))]" data-reveal-stagger>
       {advantages.map((a, i) => (
         <div class="rounded-xl bg-mist px-[26px] py-7">
           <span class="text-[28px] leading-8 font-bold text-crimson">{pad(i + 1)}</span>
@@ -133,7 +133,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       align="center"
       class="mb-[50px]"
     />
-    <ul class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))]">
+    <ul class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr))]" data-reveal-stagger>
       {team.map((m) => (
         <li class="flex items-center gap-[18px] rounded-xl bg-mist p-[22px]">
           <div
@@ -157,7 +157,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   {legalDocs.length > 0 && (
     <section class="wrap pt-20 pb-10">
       <h2 class="mb-6 text-[28px] leading-9 font-semibold">Legalitas &amp; Sertifikasi</h2>
-      <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(230px,1fr))]">
+      <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(230px,1fr))]" data-reveal-stagger>
         {legalDocs.map((l) => (
           <div class="rounded-xl bg-mist p-[22px]">
             <div class="font-semibold">{l.title}</div>

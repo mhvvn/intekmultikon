@@ -11,6 +11,7 @@ import SiteNav from '@/components/SiteNav.astro';
 import { site, whatsappUrl } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getArticles, getProjects, getServices } from '@/lib/content';
+import type { PhotoKey } from '@/lib/types';
 
 const [services, projects, articles] = await Promise.all([getServices(), getProjects(), getArticles()]);
 const featuredProjects = (
@@ -18,25 +19,75 @@ const featuredProjects = (
 ).slice(0, 3);
 const latestArticles = articles.slice(0, 3);
 const pad = (n: number) => String(n).padStart(2, '0');
+
+/** Empat bidang di bawah "Tentang Kami". Teksnya bisa disesuaikan. */
+const sectors = [
+  {
+    photo: 'towerTall',
+    alt: 'Menara transmisi',
+    title: 'Transmisi & Distribusi',
+    text: 'Kajian jaringan dan saluran tegangan menengah hingga tinggi.',
+    offset: true,
+  },
+  {
+    photo: 'solar',
+    alt: 'Panel surya',
+    title: 'Energi Terbarukan',
+    text: 'Studi kelayakan dan desain teknis PLTS.',
+  },
+  {
+    photo: 'switchgear',
+    alt: 'Panel dan switchgear',
+    title: 'Panel & Proteksi',
+    text: 'Koordinasi proteksi dan pengujian peralatan listrik.',
+    offset: true,
+  },
+  {
+    photo: 'substation',
+    alt: 'Gardu induk tegangan tinggi',
+    title: 'Gardu Induk',
+    text: 'Perencanaan dan pengawasan konstruksi gardu.',
+    position: '45% 50%',
+  },
+] satisfies { photo: PhotoKey; alt: string; title: string; text: string; offset?: boolean; position?: string }[];
+
+// Kartu layanan bergulir: kartu layanan + kartu konsultasi. Lebar per kartu 302px + jarak 20px.
+const CARD_WIDTH = 322;
+const baseCards = [...services.map((service) => ({ service })), { service: undefined }];
+// Satu putaran harus lebih lebar dari layar terlebar (±2560px) supaya tidak ada celah kosong.
+const repeat = Math.ceil(2560 / (baseCards.length * CARD_WIDTH));
+const loopCards = Array.from({ length: repeat }, () => baseCards).flat();
+const marqueeCards = [
+  ...loopCards.map((c, i) => ({ ...c, copy: i >= baseCards.length })),
+  ...loopCards.map((c) => ({ ...c, copy: true })),
+];
+// Kecepatan tetap ±45 px/detik, berapa pun jumlah kartunya.
+const marqueeDuration = Math.round((loopCards.length * CARD_WIDTH) / 45);
 ---
 
 <BaseLayout title="Beranda" description={site.description}>
-  <header slot="hero" class="relative flex min-h-[640px] flex-col overflow-hidden bg-navy text-white md:min-h-[800px]">
+  <header slot="hero" class="relative flex min-h-[640px] flex-col overflow-hidden bg-navy text-white md:min-h-[820px]">
     <Img
-      image={{ photo: 'tower', alt: 'Menara transmisi listrik saat senja', position: 'center 30%' }}
+      image={{ photo: 'tower', alt: 'Menara transmisi listrik', position: 'center 30%' }}
       class="absolute inset-0 size-full object-cover"
       eager
     />
-    <div aria-hidden="true" class="absolute inset-0 bg-navy/62"></div>
+    {/* Gelap di sisi teks, terang di sisi foto: teks tetap terbaca tanpa menutupi seluruh foto. */}
+    <div aria-hidden="true" class="absolute inset-0 bg-linear-to-r from-navy/90 via-navy/60 to-navy/15"></div>
+    <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-navy/70 to-transparent"></div>
     <SiteNav />
-    <div class="relative mt-auto flex flex-wrap items-end gap-x-20 gap-y-8 px-[clamp(24px,5vw,70px)] pb-14 md:pb-[72px]">
-      <h1 class="heading-xl flex-[1_1_520px] uppercase">Engineering Solutions. Powering a Sustainable Future.</h1>
-      <div class="flex-[1_1_380px]">
-        <p class="mb-[22px] max-w-[500px]">
-          Konsultan teknik ketenagalistrikan dari studi kelayakan hingga pengawasan konstruksi, berbasis standar PUIL,
-          SNI, IEC, dan IEEE.
+    <div class="relative mt-auto px-[clamp(24px,5vw,70px)] pt-32 pb-16 md:pb-24">
+      <div class="max-w-[880px]">
+        <Eyebrow>
+          <span class="sm:hidden">Konsultan Ketenagalistrikan</span>
+          <span class="hidden sm:inline">Konsultan Teknik Ketenagalistrikan · Batam</span>
+        </Eyebrow>
+        <h1 class="heading-xl mt-6 uppercase">Engineering Solutions. Powering a Sustainable Future.</h1>
+        <p class="mt-6 max-w-[620px] text-[17px] leading-7 text-white/90">
+          Mendampingi proyek energi Anda dari studi kelayakan hingga pengawasan konstruksi, berbasis standar PUIL, SNI,
+          IEC, dan IEEE.
         </p>
-        <div class="flex flex-wrap gap-3">
+        <div class="mt-9 flex flex-wrap gap-3">
           <Button href="/kontak">Konsultasi Sekarang</Button>
           <Button href="/layanan" variant="outline" class="font-medium">
             Lihat Layanan
@@ -67,30 +118,30 @@ const pad = (n: number) => String(n).padStart(2, '0');
     </Button>
   </section>
 
-  <!-- Galeri -->
-  <section class="wrap pt-[60px] pb-[100px]" aria-label="Galeri">
-    <div class="flex flex-wrap items-start gap-5" data-reveal-stagger>
-      <Img
-        image={{ photo: 'towerTall', alt: 'Menara transmisi' }}
-        class="aspect-[305/367] min-w-0 flex-[1_1_220px] rounded-lg object-cover sm:mt-10"
-        sizes="(min-width: 1280px) 305px, (min-width: 640px) 50vw, 100vw"
-      />
-      <Img
-        image={{ photo: 'solar', alt: 'Panel surya' }}
-        class="aspect-[305/367] min-w-0 flex-[1_1_220px] rounded-lg object-cover"
-        sizes="(min-width: 1280px) 305px, (min-width: 640px) 50vw, 100vw"
-      />
-      <Img
-        image={{ photo: 'switchgear', alt: 'Panel dan switchgear' }}
-        class="aspect-[305/367] min-w-0 flex-[1_1_220px] rounded-lg object-cover sm:mt-10"
-        sizes="(min-width: 1280px) 305px, (min-width: 640px) 50vw, 100vw"
-      />
-      <Img
-        image={{ photo: 'substation', alt: 'Gardu induk tegangan tinggi', position: '45% 50%' }}
-        class="aspect-[305/367] min-w-0 flex-[1_1_220px] rounded-lg object-cover"
-        sizes="(min-width: 1280px) 305px, (min-width: 640px) 50vw, 100vw"
-      />
-    </div>
+  <!-- Bidang keahlian: empat foto dengan keterangan. -->
+  <section class="wrap pt-[60px] pb-[100px]" aria-label="Bidang keahlian">
+    <ul class="flex flex-wrap items-start gap-5" data-reveal-stagger>
+      {sectors.map((f) => (
+        <li
+          class:list={[
+            'group relative aspect-[305/367] min-w-0 flex-[1_1_220px] overflow-hidden rounded-lg bg-navy',
+            f.offset && 'sm:mt-10',
+          ]}
+        >
+          <Img
+            image={{ photo: f.photo, alt: f.alt, position: f.position }}
+            class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+            sizes="(min-width: 1280px) 305px, (min-width: 640px) 50vw, 100vw"
+          />
+          <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-navy/90 via-navy/25 to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 p-5 text-white">
+            <div aria-hidden="true" class="mb-3 h-[3px] w-8 bg-crimson"></div>
+            <h3 class="text-lg leading-6 font-semibold">{f.title}</h3>
+            <p class="mt-1 text-sm leading-5 text-white/85">{f.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <!-- Layanan -->
@@ -102,53 +153,76 @@ const pad = (n: number) => String(n).padStart(2, '0');
       </h2>
       <Button href="/layanan">Lihat Semua Layanan</Button>
     </div>
-    <ul
-      data-reveal-stagger="0.25"
-      class="no-scrollbar flex snap-x gap-5 overflow-x-auto pr-6 pl-[max(24px,calc((100%-1280px)/2+24px))]"
-      aria-label="Daftar layanan"
+    {/*
+      Kartu layanan bergulir terus ke kiri; berhenti saat disorot atau difokus keyboard.
+      Satu putaran diulang sampai lebih lebar dari layar terlebar, lalu digandakan agar putarannya
+      menyambung. Salinan disembunyikan dari pembaca layar dan keyboard (aria-hidden + inert).
+      Gerak dikurangi: tidak bergulir, salinan disembunyikan, dan daftar bisa digeser manual.
+    */}
+    <div
+      data-reveal
+      class="marquee no-scrollbar overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]"
     >
-      {services.map((s) => (
-        <li class="flex-[0_0_302px] snap-start">
-          <a href={`/layanan/${s.slug}`} class="group block overflow-hidden rounded-xl bg-white text-navy">
-            <div class="flex h-[302px] flex-col justify-between p-[26px]">
-              <div class="flex justify-between">
-                <div class="grid size-14 place-items-center rounded-[14px] bg-navy text-gold">
-                  <Icon name={s.icon} size={28} strokeWidth={1.7} />
+      <ul
+        class="marquee-track flex w-max gap-5 pr-5"
+        style={`--marquee-duration: ${marqueeDuration}s`}
+        aria-label="Daftar layanan"
+      >
+        {marqueeCards.map((card) => (
+          <li
+            class="w-[302px] shrink-0"
+            aria-hidden={card.copy ? 'true' : undefined}
+            inert={card.copy}
+            data-marquee-copy={card.copy || undefined}
+          >
+            {card.service ? (
+              <a
+                href={`/layanan/${card.service.slug}`}
+                class="group flex h-full flex-col overflow-hidden rounded-xl bg-white text-navy"
+              >
+                <div class="flex h-[302px] flex-col justify-between p-[26px]">
+                  <div class="flex justify-between">
+                    <div class="grid size-14 place-items-center rounded-[14px] bg-crimson text-white">
+                      <Icon name={card.service.icon} size={28} strokeWidth={1.7} />
+                    </div>
+                    <span class="text-[28px] leading-8 font-bold text-crimson">{pad(card.service.order)}</span>
+                  </div>
+                  <ul class="text-[13.5px] leading-[22px]">
+                    {card.service.highlights.map((h) => (
+                      <li>— {h}</li>
+                    ))}
+                  </ul>
                 </div>
-                <span class="text-[28px] leading-8 font-bold text-crimson">{pad(s.order)}</span>
-              </div>
-              <ul class="text-[13.5px] leading-[22px]">
-                {s.highlights.map((h) => (
-                  <li>— {h}</li>
-                ))}
-              </ul>
-            </div>
-            <div class="bg-crimson px-6 py-[22px] text-base leading-[22px] font-semibold text-white group-hover:bg-crimson-dark">
-              {s.title} ↗
-            </div>
-          </a>
-        </li>
-      ))}
-      <li class="flex-[0_0_302px] snap-start">
-        <a href="/kontak" class="group relative block overflow-hidden rounded-xl bg-navy text-white">
-          <div class="relative flex h-[302px] flex-col justify-between p-[26px]">
-            <Img
-              image={{ photo: 'towerTall', alt: '' }}
-              class="absolute inset-0 size-full object-cover"
-              sizes="302px"
-            />
-            <div aria-hidden="true" class="absolute inset-0 bg-navy/66"></div>
-            <span class="relative text-sm font-bold tracking-[1px] text-gold">KONSULTASI</span>
-            <span class="relative text-[22px] leading-[30px] font-semibold">
-              Butuh layanan khusus untuk proyek Anda?
-            </span>
-          </div>
-          <div class="relative bg-crimson px-6 py-[22px] text-base leading-[22px] font-semibold group-hover:bg-crimson-dark">
-            Diskusikan dengan tim ahli ↗
-          </div>
-        </a>
-      </li>
-    </ul>
+                <div class="flex min-h-[88px] flex-1 items-center bg-crimson px-6 py-4 text-base leading-[22px] font-semibold text-white group-hover:bg-crimson-dark">
+                  {card.service.title} ↗
+                </div>
+              </a>
+            ) : (
+              <a
+                href="/kontak"
+                class="group relative flex h-full flex-col overflow-hidden rounded-xl bg-navy text-white"
+              >
+                <div class="relative flex h-[302px] flex-col justify-between p-[26px]">
+                  <Img
+                    image={{ photo: 'towerTall', alt: '' }}
+                    class="absolute inset-0 size-full object-cover"
+                    sizes="302px"
+                  />
+                  <div aria-hidden="true" class="absolute inset-0 bg-navy/66"></div>
+                  <span class="relative text-sm font-bold tracking-[1px] text-white/80">KONSULTASI</span>
+                  <span class="relative text-[22px] leading-[30px] font-semibold">
+                    Butuh layanan khusus untuk proyek Anda?
+                  </span>
+                </div>
+                <div class="relative flex min-h-[88px] flex-1 items-center bg-crimson px-6 py-4 text-base leading-[22px] font-semibold group-hover:bg-crimson-dark">
+                  Diskusikan dengan tim ahli ↗
+                </div>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 
   <!-- Proyek -->

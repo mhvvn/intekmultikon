@@ -41,7 +41,7 @@ const tab =
   />
 
   {articles.length === 0 ? (
-    <section class="wrap py-[100px] text-center">
+    <section class="wrap py-[100px] text-center" data-reveal-stagger>
       <h2 class="mb-3 text-[28px] leading-9 font-semibold">Artikel segera hadir</h2>
       <p class="mx-auto mb-8 max-w-[560px]">
         Tim kami sedang menyiapkan tulisan tentang regulasi, energi terbarukan, dan sistem tenaga listrik. Sementara
@@ -57,7 +57,7 @@ const tab =
   ) : (
     <>
       <section class="wrap pt-[50px]">
-        <form role="search" class="mb-[22px] flex max-w-[640px] gap-2.5" data-article-search>
+        <form role="search" class="mb-[22px] flex max-w-[640px] gap-2.5" data-article-search data-reveal>
           <label class="flex h-[52px] min-w-0 flex-1 items-center gap-2.5 rounded-full bg-mist px-5">
             <Icon name="search" />
             <input
@@ -92,6 +92,7 @@ const tab =
         <section class="wrap pt-10" data-featured>
           <a
             href={`/artikel/${featured.slug}`}
+            data-reveal
             class="group grid overflow-hidden rounded-[20px] bg-navy text-white lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]"
           >
             <Img
@@ -127,6 +128,7 @@ const tab =
               Artikel terbaru
             </h2>
             <div
+              data-reveal-stagger
               class="grid gap-x-5 gap-y-7 [grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))]"
               data-article-list
               data-per-page={PER_PAGE}
@@ -149,7 +151,7 @@ const tab =
             <nav aria-label="Halaman artikel" class="mt-12 flex flex-wrap items-center gap-2" data-pagination></nav>
           </div>
 
-          <aside class="flex flex-col gap-[22px]">
+          <aside class="flex flex-col gap-[22px]" data-reveal-stagger>
             <div class="rounded-2xl bg-mist p-6">
               <h3 class="mb-3.5 text-lg font-semibold">Pilihan redaksi</h3>
               <ol class="grid gap-3.5">
