@@ -47,7 +47,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
   </header>
 
   <!-- Tentang -->
-  <section class="wrap pt-[90px] pb-10 text-center">
+  <section class="wrap pt-[90px] pb-10 text-center" data-reveal-stagger>
     <Eyebrow class="normal-case">Tentang Kami</Eyebrow>
     <h2 class="heading-xl mx-auto mt-[22px] mb-[26px] max-w-[860px]">
       Konsultan Keteknikan untuk Infrastruktur Energi Indonesia
@@ -69,7 +69,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   <!-- Galeri -->
   <section class="wrap pt-[60px] pb-[100px]" aria-label="Galeri">
-    <div class="flex flex-wrap items-start gap-5">
+    <div class="flex flex-wrap items-start gap-5" data-reveal-stagger>
       <Img
         image={{ photo: 'towerTall', alt: 'Menara transmisi' }}
         class="aspect-[305/367] min-w-0 flex-[1_1_220px] rounded-lg object-cover sm:mt-10"
@@ -95,7 +95,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
   <!-- Layanan -->
   <section class="mx-2.5 rounded-[20px] bg-navy pt-20 pb-[90px] text-white">
-    <div class="mx-auto mb-14 max-w-[900px] px-6 text-center">
+    <div class="mx-auto mb-14 max-w-[900px] px-6 text-center" data-reveal-stagger>
       <Eyebrow class="font-semibold">Layanan Kami</Eyebrow>
       <h2 class="heading-lg mt-[22px] mb-[26px]">
         Solusi teknis ketenagalistrikan yang menyeluruh, dari kajian awal hingga serah terima.
@@ -103,6 +103,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
       <Button href="/layanan">Lihat Semua Layanan</Button>
     </div>
     <ul
+      data-reveal-stagger
       class="no-scrollbar flex snap-x gap-5 overflow-x-auto pr-6 pl-[max(24px,calc((100%-1280px)/2+24px))]"
       aria-label="Daftar layanan"
     >
@@ -157,7 +158,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
         Lihat Semua Proyek
       </Button>
     </SectionHeader>
-    <div class="flex flex-wrap gap-5">
+    <div class="flex flex-wrap gap-5" data-reveal-stagger>
       {featuredProjects.map((p) => (
         <ProjectCard project={p} variant="feature" />
       ))}
@@ -172,7 +173,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           Lihat Semua
         </Button>
       </SectionHeader>
-      <div class="flex flex-wrap gap-5">
+      <div class="flex flex-wrap gap-5" data-reveal-stagger>
         {latestArticles.map((a) => (
           <ArticleCard article={a} variant="home" />
         ))}
