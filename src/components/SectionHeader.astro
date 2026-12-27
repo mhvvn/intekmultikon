@@ -10,13 +10,16 @@ interface Props {
   /** Ukuran judul: lg = 48px, md = 40px. */
   size?: 'lg' | 'md';
   class?: string;
+  /** Muncul dengan animasi saat digulir (src/scripts/reveal.ts). Bawaan: ya. */
+  reveal?: boolean;
 }
 
-const { eyebrow, title, text, align = 'left', size = 'lg', class: className } = Astro.props;
+const { eyebrow, title, text, align = 'left', size = 'lg', class: className, reveal = true } = Astro.props;
 const hasAction = Astro.slots.has('action');
 ---
 
 <div
+  data-reveal={reveal || undefined}
   class:list={[
     align === 'center' ? 'mx-auto max-w-[820px] text-center' : '',
     hasAction ? 'flex flex-wrap items-end justify-between gap-6' : '',

@@ -84,6 +84,17 @@ const organization = {
     <link rel="icon" type="image/png" href="/assets/logo/favicon.png" />
     <link rel="apple-touch-icon" href="/assets/logo/favicon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <script is:inline>
+      // Animasi muncul (src/scripts/reveal.ts): sembunyikan elemen hanya bila animasi akan berjalan.
+      // Tanpa JavaScript, atau bila pengunjung memilih gerak dikurangi, konten langsung terlihat.
+      if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var root = document.documentElement;
+        root.classList.add('reveal');
+        setTimeout(function () {
+          if (!('revealReady' in root.dataset)) root.classList.remove('reveal');
+        }, 3000);
+      }
+    </script>
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={site.name} />
@@ -111,5 +122,8 @@ const organization = {
       <slot />
     </main>
     {!bare && <SiteFooter />}
+    <script>
+      import '@/scripts/reveal';
+    </script>
   </body>
 </html>

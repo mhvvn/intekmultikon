@@ -34,6 +34,23 @@
   [hidden] {
     display: none !important;
   }
+
+  /* Gerak dikurangi: matikan transisi dan animasi CSS (mis. zoom kartu saat disorot). */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Animasi muncul saat digulir (src/scripts/reveal.ts). Kelas `reveal` dipasang skrip di <head>. */
+.reveal [data-reveal],
+.reveal [data-reveal-stagger] > * {
+  opacity: 0;
 }
 
 /* Kontainer konten: lebar maksimum 1280px dengan jarak samping 24px. */
