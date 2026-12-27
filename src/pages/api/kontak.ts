@@ -8,7 +8,7 @@ import { site } from '@/config/site';
 import { contactSchema, MIN_FILL_MS, type ContactInput } from '@/lib/contact';
 import { bindings } from '@/lib/server/cloudflare';
 import { pesanEnabled, savePesan } from '@/lib/server/pesan';
-import { TURNSTILE_FIELD, turnstileEnabled, verifyTurnstile } from '@/lib/server/turnstile';
+import { TURNSTILE_FIELD, isTurnstileEnabled, verifyTurnstile } from '@/lib/server/turnstile';
 
 export const prerender = false;
 
@@ -99,7 +99,7 @@ export const POST: APIRoute = async ({ request, clientAddress, redirect }) => {
     return reply(429, { ok: false, message: 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' });
   }
 
-  if (turnstileEnabled) {
+  if (isTurnstileEnabled()) {
     const check = await verifyTurnstile(String(form.get(TURNSTILE_FIELD) ?? ''), clientAddress);
     if (check === 'gagal') {
       return reply(403, {
