@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tanda tangan & template email — Intekmultikon</title>
+    <!--
+      Pembuat tanda tangan email dan template Gmail untuk staf Intekmultikon.
+      Buka file ini di browser (klik dua kali), isi data, lalu klik "Salin tanda tangan".
+      Logo diambil dari https://intekmultikon.com/assets/email/logo.png (public/assets/email/logo.png).
+    -->
+    <style>
+      :root {
+        --navy: #21346e;
+        --crimson: #c41e3a;
+        --mist: #eef1f7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--mist);
+        color: var(--navy);
+        font:
+          15px/1.6 system-ui,
+          'Segoe UI',
+          Arial,
+          sans-serif;
+      }
+      header {
+        background: var(--navy);
+        color: #fff;
+        padding: 28px clamp(20px, 5vw, 56px);
+      }
+      header h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
+      }
+      header p {
+        margin: 0;
+        opacity: 0.85;
+      }
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 28px clamp(20px, 5vw, 56px) 60px;
+        display: grid;
+        gap: 24px;
+      }
+      section {
+        background: #fff;
+        border-radius: 18px;
+        padding: 26px;
+        box-shadow: 0 4px 16px -8px rgba(33, 52, 110, 0.25);
+      }
+      h2 {
+        margin: 0 0 4px;
+        font-size: 20px;
+      }
+      .muted {
+        color: #5b6789;
+        margin: 0 0 18px;
+      }
+      .grid {
+        display: grid;
+        gap: 14px;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+      label span {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        color: #5b6789;
+        margin-bottom: 6px;
+      }
+      input {
+        width: 100%;
+        height: 42px;
+        border: 1px solid #d4daea;
+        border-radius: 10px;
+        padding: 0 12px;
+        font: inherit;
+        color: var(--navy);
+      }
+      input:focus {
+        outline: 2px solid var(--crimson);
+        outline-offset: 1px;
+      }
+      .preview {
+        margin-top: 22px;
+        border: 1px dashed #c8cfe3;
+        border-radius: 14px;
+        padding: 24px;
+        background: #fff;
+        overflow-x: auto;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+        align-items: center;
+      }
+      button {
+        height: 42px;
+        border: 0;
+        border-radius: 999px;
+        padding: 0 20px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+        background: var(--crimson);
+        color: #fff;
+      }
+      button.secondary {
+        background: var(--navy);
+      }
+      button:hover {
+        filter: brightness(0.92);
+      }
+      .status {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1c7c4a;
+      }
+      ol.steps {
+        margin: 12px 0 0;
+        padding-left: 22px;
+      }
+      ol.steps li {
+        margin-bottom: 6px;
+      }
+      .template {
+        border-top: 2px solid var(--mist);
+        padding-top: 18px;
+        margin-top: 18px;
+      }
+      .template h3 {
+        margin: 0 0 8px;
+        font-size: 17px;
+      }
+      .subject {
+        background: var(--mist);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-weight: 600;
+      }
+      .body {
+        white-space: pre-wrap;
+        background: #fafbfd;
+        border: 1px solid #e3e7f2;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-top: 10px;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+      code {
+        background: var(--mist);
+        padding: 1px 6px;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Tanda tangan & template email</h1>
+      <p>PT. Indoteknik Multi Konsultan — untuk alamat @intekmultikon.com di Gmail</p>
+    </header>
+
+    <main>
+      <section>
+        <h2>1. Tanda tangan</h2>
+        <p class="muted">Isi data, periksa pratinjau, lalu salin. Kolom kosong tidak ditampilkan.</p>
+        <form class="grid" id="form" autocomplete="off">
+          <label><span>Nama lengkap</span><input name="name" value="Arif F Juwito" /></label>
+          <label
+            ><span>Jabatan</span><input name="title" value="Manajer Teknik" placeholder="mis. Project Engineer"
+          /></label>
+          <label><span>Email</span><input name="email" value="arif@intekmultikon.com" /></label>
+          <label><span>Telepon / WhatsApp</span><input name="phone" value="+62 812 9042 6767" /></label>
+        </form>
+
+        <div class="preview" id="preview"></div>
+
+        <div class="actions">
+          <button type="button" id="copy-signature">Salin tanda tangan</button>
+          <button type="button" class="secondary" id="copy-html">Salin kode HTML</button>
+          <span class="status" id="status" role="status"></span>
+        </div>
+
+        <ol class="steps">
+          <li>Klik <b>Salin tanda tangan</b>.</li>
+          <li>
+            Di Gmail: ⚙️ → <b>Lihat semua setelan</b> → tab <b>Umum</b> → bagian <b>Tanda tangan</b> → <b>Buat baru</b>,
+            beri nama (mis. <code>Arif</code>).
+          </li>
+          <li>Klik di kotak tanda tangan, tekan <b>Ctrl+V</b>. Logo dan warna ikut tertempel.</li>
+          <li>
+            Di <b>Default tanda tangan</b>, pilih alamat <code>@intekmultikon.com</code> lalu tanda tangan ini untuk
+            <b>Email baru</b> dan <b>Balas/teruskan</b>.
+          </li>
+          <li>Gulir ke bawah, klik <b>Simpan Perubahan</b>.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>2. Template email</h2>
+        <p class="muted">
+          Aktifkan sekali: ⚙️ → <b>Lihat semua setelan</b> → <b>Lanjutan</b> → <b>Template</b>: Aktifkan → Simpan. Lalu
+          untuk tiap template: <b>Tulis</b> email baru, tempel subjek dan isinya, klik <b>⋮</b> → <b>Template</b> →
+          <b>Simpan draf sebagai template</b> → <b>Simpan sebagai template baru</b>. Ganti teks dalam [kurung siku]
+          setiap kali dipakai. Tanda tangan ditambahkan otomatis oleh Gmail.
+        </p>
+        <div id="templates"></div>
+      </section>
+    </main>
+
+    <script>
+      const SITE = 'https://intekmultikon.com';
+      const ASSETS = SITE + '/assets/email/';
+      const LOGO = ASSETS + 'logo.png';
+      const COMPANY = 'PT. Indoteknik Multi Konsultan';
+      const ADDRESS = 'Ruko Buana Central Park, Town House Lexington No 31-32, Tembesi, Kota Batam';
+      const TAGLINE = 'Engineering Solutions. Powering a Sustainable Future.';
+      const C = { navy: '#21346E', crimson: '#C41E3A', grey: '#5B6789' };
+
+      const esc = (s) =>
+        String(s).replace(
+          /[&<>"']/g,
+          (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+        );
+
+      /** Tanda tangan berbasis tabel dengan gaya inline, supaya tampil sama di Gmail, Outlook, dan ponsel. */
+      function signature({ name, title, email, phone }) {
+        const digits = phone.replace(/\D/g, '').replace(/^0/, '62');
+        const link = `color:${C.navy};text-decoration:none;`;
+        // Ikon PNG (lingkaran merah, 36px ditampilkan 18px) karena Gmail tidak menampilkan SVG.
+        const row = (icon, alt, html, small = false) => `<tr>
+          <td style="padding:3px 8px 3px 0;vertical-align:${small ? 'top' : 'middle'};width:18px;"><img src="${ASSETS}ikon-${icon}.png" width="18" height="18" alt="${alt}" style="display:block;border:0;width:18px;height:18px;" /></td>
+          <td style="padding:3px 0;vertical-align:middle;${small ? `font-size:12px;line-height:18px;color:${C.grey};` : ''}">${html}</td>
+        </tr>`;
+        return `<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:${C.navy};">
+  <tr>
+    <td style="padding:0 18px 0 0;vertical-align:top;">
+      <a href="${SITE}" style="text-decoration:none;"><img src="${LOGO}" width="88" height="86" alt="Intekmultikon" style="display:block;border:0;width:88px;height:86px;" /></a>
+    </td>
+    <td style="padding:0 0 0 18px;vertical-align:top;border-left:3px solid ${C.crimson};">
+      ${name ? `<div style="margin:0;font-size:17px;line-height:24px;font-weight:bold;color:${C.navy};">${esc(name)}</div>` : ''}
+      ${title ? `<div style="margin:0 0 6px;font-size:13px;font-weight:bold;color:${C.crimson};">${esc(title)}</div>` : ''}
+      <div style="margin:${title ? '0' : '6px 0 0'};font-weight:bold;">${COMPANY}</div>
+      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:4px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:20px;color:${C.navy};">
+        ${phone ? row('phone', 'Telepon', `<a href="tel:+${digits}" style="${link}">${esc(phone)}</a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="https://wa.me/${digits}" style="${link}">WhatsApp</a>`) : ''}
+        ${email ? row('mail', 'Email', `<a href="mailto:${esc(email)}" style="${link}">${esc(email)}</a>`) : ''}
+        ${row('web', 'Situs', `<a href="${SITE}" style="${link}">intekmultikon.com</a>`)}
+        ${row('pin', 'Alamat', ADDRESS, true)}
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" style="padding:14px 0 0;">
+      <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">
+        <tr>
+          <td style="background:${C.crimson};width:6px;font-size:0;line-height:0;">&nbsp;</td>
+          <td style="background:${C.navy};color:#FFFFFF;padding:6px 14px;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:16px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;">${TAGLINE}</td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>`;
+      }
+
+      const form = document.getElementById('form');
+      const preview = document.getElementById('preview');
+      const status = document.getElementById('status');
+      const values = () => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, String(v).trim()]));
+      // Pratinjau: bila logo/ikon belum ada di situs (sebelum deploy), tampilkan salinan lokal.
+      // Yang disalin ke Gmail selalu memakai URL publik dari signature().
+      const render = () => {
+        preview.innerHTML = signature(values());
+        preview.querySelectorAll('img').forEach((img) => {
+          img.dataset.publicSrc = img.getAttribute('src');
+          img.onerror = () => {
+            img.onerror = null;
+            img.src = '../../public/assets/email/' + img.dataset.publicSrc.split('/').pop();
+          };
+        });
+      };
+      form.addEventListener('input', render);
+      render();
+
+      const flash = (msg) => {
+        status.textContent = msg;
+        setTimeout(() => (status.textContent = ''), 3000);
+      };
+
+      /** Salin sebagai teks berformat (untuk ditempel di Gmail); fallback ke seleksi + execCommand. */
+      async function copyRich(html, plain, el) {
+        const imgs = [...el.querySelectorAll('img[data-public-src]')];
+        const shown = imgs.map((img) => img.getAttribute('src'));
+        try {
+          await navigator.clipboard.write([
+            new ClipboardItem({
+              'text/html': new Blob([html], { type: 'text/html' }),
+              'text/plain': new Blob([plain], { type: 'text/plain' }),
+            }),
+          ]);
+        } catch {
+          imgs.forEach((img) => img.setAttribute('src', img.dataset.publicSrc));
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const sel = getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          document.execCommand('copy');
+          sel.removeAllRanges();
+          imgs.forEach((img, i) => img.setAttribute('src', shown[i]));
+        }
+      }
+
+      document.getElementById('copy-signature').addEventListener('click', async () => {
+        await copyRich(signature(values()), preview.innerText, preview);
+        flash('Tanda tangan disalin. Tempel di Gmail dengan Ctrl+V.');
+      });
+      document.getElementById('copy-html').addEventListener('click', async () => {
+        await navigator.clipboard.writeText(signature(values()));
+        flash('Kode HTML disalin.');
+      });
+
+      const templates = [
+        {
+          name: 'Balasan permintaan konsultasi',
+          subject: 'Re: Permintaan Konsultasi – [Nama Proyek]',
+          body: `Yth. Bapak/Ibu [Nama Klien],
+
+Terima kasih telah menghubungi PT. Indoteknik Multi Konsultan (Intekmultikon). Permintaan konsultasi Anda untuk [nama atau jenis proyek] sudah kami terima.
+
+Agar kami dapat menyiapkan rekomendasi yang tepat, mohon kesediaan Bapak/Ibu melengkapi informasi berikut:
+1. Lokasi proyek
+2. Kapasitas atau beban yang direncanakan (kVA/MW)
+3. Tahap proyek saat ini (studi, perencanaan, konstruksi, atau operasi)
+4. Target jadwal
+5. Dokumen pendukung yang tersedia (single line diagram, layout, data beban)
+
+Kami juga terbuka untuk pertemuan daring atau kunjungan lapangan pada waktu yang Bapak/Ibu tentukan.
+
+Hormat kami,`,
+        },
+        {
+          name: 'Penyampaian penawaran',
+          subject: 'Penawaran Jasa [Nama Layanan] – [Nama Proyek]',
+          body: `Yth. Bapak/Ibu [Nama Klien],
+
+Menindaklanjuti diskusi kita pada [tanggal], bersama ini kami sampaikan penawaran jasa [nama layanan] untuk [nama proyek]. Dokumen penawaran lengkap terlampir.
+
+Ringkasan penawaran:
+• Ruang lingkup: [ringkasan ruang lingkup]
+• Jangka waktu pelaksanaan: [jumlah] minggu
+• Masa berlaku penawaran: 30 hari sejak tanggal email ini
+
+Apabila ada pertanyaan atau penyesuaian ruang lingkup, kami siap membahasnya lebih lanjut.
+
+Hormat kami,`,
+        },
+        {
+          name: 'Tindak lanjut',
+          subject: 'Tindak Lanjut – [Penawaran/Diskusi] [Nama Proyek]',
+          body: `Yth. Bapak/Ibu [Nama Klien],
+
+Semoga Bapak/Ibu dalam keadaan baik. Kami ingin menindaklanjuti [penawaran/diskusi] yang kami sampaikan pada [tanggal] terkait [nama proyek].
+
+Apakah ada hal yang perlu kami jelaskan atau sesuaikan? Kami dengan senang hati menjadwalkan pertemuan singkat sesuai waktu Bapak/Ibu.
+
+Hormat kami,`,
+        },
+      ];
+
+      const list = document.getElementById('templates');
+      templates.forEach((t, i) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'template';
+        wrap.innerHTML = `<h3>${i + 1}. ${esc(t.name)}</h3>
+          <div class="subject">Subjek: ${esc(t.subject)}</div>
+          <div class="body">${esc(t.body)}</div>
+          <div class="actions">
+            <button type="button" class="secondary" data-copy="subject">Salin subjek</button>
+            <button type="button" data-copy="body">Salin isi</button>
+          </div>`;
+        const bodyEl = wrap.querySelector('.body');
+        wrap.querySelector('[data-copy="subject"]').addEventListener('click', async () => {
+          await navigator.clipboard.writeText(t.subject);
+          flash(`Subjek "${t.name}" disalin.`);
+        });
+        wrap.querySelector('[data-copy="body"]').addEventListener('click', async () => {
+          const html = t.body
+            .split('\n\n')
+            .map((p) => `<p style="margin:0 0 12px;">${esc(p).replace(/\n/g, '<br>')}</p>`)
+            .join('');
+          await copyRich(
+            `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:#21346E;">${html}</div>`,
+            t.body,
+            bodyEl,
+          );
+          flash(`Isi "${t.name}" disalin.`);
+        });
+        list.appendChild(wrap);
+      });
+    </script>
+  </body>
+</html>
