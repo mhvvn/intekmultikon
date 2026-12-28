@@ -46,13 +46,14 @@ Hasil audit keamanan, alur, dan performa per 21 Desember 2026. Centang item yang
 - [x] **Sambungan Git di Workers Builds**: peringatan _disconnected from your Git account_ ternyata tidak berpengaruh; merge ke `main` tetap memicu deploy.
 - [x] **Email Routing**: aktif, Gmail tujuan terverifikasi, `info@intekmultikon.com` diteruskan ke Gmail. Secret runtime `CONTACT_TO_EMAIL` terisi dan notifikasi formulir sudah masuk; `contact.email` diisi `info@intekmultikon.com`.
 - [ ] **Alamat `web@intekmultikon.com`** di Email Routing (Send to an email → Gmail tujuan), untuk menangkap balasan nyasar dan bounce notifikasi formulir.
-- [x] **DMARC**: record TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:info@intekmultikon.com` (langkah B5 di `docs/PANDUAN-DEPLOY.md`).
+- [x] **DMARC**: record TXT `_dmarc` = `v=DMARC1; p=none; rua=mailto:info@intekmultikon.com` (langkah B5 di `docs/PANDUAN-DEPLOY.md`). Tetap `p=none` selama email dikirim lewat server Gmail.
+- [ ] **Kirim email sebagai `@intekmultikon.com` dari Gmail** (Bagian D di `docs/PANDUAN-DEPLOY.md`): alamat di Email Routing, App Password, "Kirim email sebagai" lewat `smtp.gmail.com`, SPF ditambah `include:_spf.google.com`. Keputusan: cara gratis ini dulu; pindah ke SMTP Cloudflare Email Service (Workers Paid) bila volume email atau jumlah pengguna bertambah.
 - [x] **Minimum TLS Version 1.2** di SSL/TLS → Edge Certificates.
 - [x] **Builds for Preview branches dimatikan**: build pratinjau gagal karena perintah deploy bawaannya tidak membaca `cloudflare.config.ts`, dan Preview URLs memang tidak aktif.
 - [x] **Redirect www → domain utama** lewat Redirect Rules (record `www` AAAA `100::` proxied) dan **Always Use HTTPS** aktif.
 - [ ] **Turnstile**: buat widget untuk `intekmultikon.com`, isi `PUBLIC_TURNSTILE_SITE_KEY` (build) dan `TURNSTILE_SECRET_KEY` (secret).
-- [ ] **Aktifkan Sanity di produksi**: impor data contoh dulu, CORS origins, lalu `PUBLIC_SANITY_PROJECT_ID` sebagai build variable. Tanpa ini `/admin` tetap 404.
-- [ ] **Deploy hook**: buat di Workers Builds, pasang di webhook Sanity dan secret GitHub `CLOUDFLARE_DEPLOY_HOOK_URL`.
+- [x] **Aktifkan Sanity di produksi**: data contoh diimpor (artikel sebagai draf), CORS origins, build variables `PUBLIC_SANITY_*`; login `/admin` berhasil.
+- [ ] **Deploy hook**: hook Workers Builds dan webhook Sanity terpasang dan teruji (Publish memicu build). Tinggal secret GitHub `CLOUDFLARE_DEPLOY_HOOK_URL` untuk rebuild harian, belum dikonfirmasi.
 - [x] **Matikan project Vercel** setelah situs di Cloudflare berjalan normal.
 
 ## Konten yang belum final
