@@ -148,16 +148,10 @@
         padding: 8px 12px;
         font-weight: 600;
       }
-      .body {
-        white-space: pre-wrap;
+      .preview.email {
+        margin-top: 12px;
+        padding: 20px;
         background: #fafbfd;
-        border: 1px solid #e3e7f2;
-        border-radius: 10px;
-        padding: 14px 16px;
-        margin-top: 10px;
-        font-family: Arial, Helvetica, sans-serif;
-        font-size: 14px;
-        line-height: 1.6;
       }
       code {
         background: var(--mist);
@@ -212,9 +206,10 @@
         <h2>2. Template email</h2>
         <p class="muted">
           Aktifkan sekali: ⚙️ → <b>Lihat semua setelan</b> → <b>Lanjutan</b> → <b>Template</b>: Aktifkan → Simpan. Lalu
-          untuk tiap template: <b>Tulis</b> email baru, tempel subjek dan isinya, klik <b>⋮</b> → <b>Template</b> →
-          <b>Simpan draf sebagai template</b> → <b>Simpan sebagai template baru</b>. Ganti teks dalam [kurung siku]
-          setiap kali dipakai. Tanda tangan ditambahkan otomatis oleh Gmail.
+          untuk tiap template: <b>Tulis</b> email baru, tempel subjek, klik di badan email lalu tekan
+          <b>Ctrl+V</b> untuk isinya, klik <b>⋮</b> → <b>Template</b> → <b>Simpan draf sebagai template</b> →
+          <b>Simpan sebagai template baru</b>. Ganti teks dalam [kurung siku] setiap kali dipakai. Logo, foto, kotak
+          profil, dan tombol ikut tersalin; tanda tangan ditambahkan otomatis oleh Gmail di bawahnya.
         </p>
         <div id="templates"></div>
       </section>
@@ -227,7 +222,7 @@
       const COMPANY = 'PT. Indoteknik Multi Konsultan';
       const ADDRESS = 'Ruko Buana Central Park, Town House Lexington No 31-32, Tembesi, Kota Batam';
       const TAGLINE = 'Engineering Solutions. Powering a Sustainable Future.';
-      const C = { navy: '#21346E', crimson: '#C41E3A', grey: '#5B6789' };
+      const C = { navy: '#21346E', crimson: '#C41E3A', grey: '#5B6789', mist: '#EEF1F7' };
 
       const esc = (s) =>
         String(s).replace(
@@ -274,6 +269,16 @@
 </table>`;
       }
 
+      /** Pratinjau memakai salinan lokal bila gambar belum ada di situs; yang disalin tetap URL publik. */
+      const localFallback = (root) =>
+        root.querySelectorAll('img').forEach((img) => {
+          img.dataset.publicSrc = img.getAttribute('src');
+          img.onerror = () => {
+            img.onerror = null;
+            img.src = '../../public/assets/email/' + img.dataset.publicSrc.split('/').pop();
+          };
+        });
+
       const form = document.getElementById('form');
       const preview = document.getElementById('preview');
       const status = document.getElementById('status');
@@ -282,13 +287,7 @@
       // Yang disalin ke Gmail selalu memakai URL publik dari signature().
       const render = () => {
         preview.innerHTML = signature(values());
-        preview.querySelectorAll('img').forEach((img) => {
-          img.dataset.publicSrc = img.getAttribute('src');
-          img.onerror = () => {
-            img.onerror = null;
-            img.src = '../../public/assets/email/' + img.dataset.publicSrc.split('/').pop();
-          };
-        });
+        localFallback(preview);
       };
       form.addEventListener('input', render);
       render();
@@ -331,51 +330,174 @@
         flash('Kode HTML disalin.');
       });
 
+      // ——— Template email berformat ———
+      // Kepala (logo + foto), isi surat, kotak profil perusahaan, tombol. Tanda tangan ditambahkan Gmail di bawahnya.
+      const SERVICES = [
+        [
+          'Studi Kelayakan Energi',
+          'studi-kelayakan-energi',
+          'Kajian teknis, ekonomi, regulasi, dan risiko untuk keputusan investasi.',
+        ],
+        [
+          'Perencanaan Sistem Tenaga Listrik',
+          'perencanaan-sistem-tenaga-listrik',
+          'Aliran daya, hubung singkat, relai koordinasi, dan arc flash.',
+        ],
+        [
+          'Mitigasi Sistem Ketenagalistrikan',
+          'mitigasi-sistem-ketenagalistrikan',
+          'Pengukuran, pengujian, dan perbaikan power quality.',
+        ],
+        [
+          'Pengawasan Konstruksi & Instalasi',
+          'pengawasan-konstruksi-instalasi',
+          'Supervisi lapangan, QA/QC, pengujian, dan komisioning.',
+        ],
+      ];
+      const ADVANTAGES = [
+        ['Berbasis standar', 'PUIL, SNI, IEC, dan IEEE'],
+        ['Independensi teknis', 'tidak memihak produsen atau kontraktor'],
+        ['Metodologi terstruktur', 'dari kick-off hingga serah terima laporan'],
+      ];
+      const F = 'font-family:Arial,Helvetica,sans-serif;';
+      const P = `margin:0 0 14px;${F}font-size:14px;line-height:22px;color:${C.navy};`;
+
+      const button = (href, label, primary) =>
+        `<td style="padding:0 10px 10px 0;"><table cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td style="background:${primary ? C.crimson : '#FFFFFF'};border:2px solid ${primary ? C.crimson : C.navy};border-radius:24px;padding:9px 20px;"><a href="${href}" style="${F}font-size:13px;line-height:18px;font-weight:bold;color:${primary ? '#FFFFFF' : C.navy};text-decoration:none;display:inline-block;">${label}</a></td></tr></table></td>`;
+
+      const heading = (text) =>
+        `<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:0 0 12px;"><tr><td style="background:${C.crimson};width:4px;font-size:0;line-height:0;">&nbsp;</td><td style="padding:0 0 0 10px;${F}font-size:15px;line-height:20px;font-weight:bold;color:${C.navy};">${text}</td></tr></table>`;
+
+      function companyBox(full) {
+        const cell = ([title, slug, desc], col) =>
+          `<td width="50%" style="width:50%;padding:0 ${col ? 0 : 12}px 12px 0;vertical-align:top;"><table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;background:#FFFFFF;border-top:3px solid ${C.crimson};"><tr><td style="padding:12px 14px;"><a href="${SITE}/layanan/${slug}" style="${F}font-size:13px;line-height:18px;font-weight:bold;color:${C.navy};text-decoration:none;">${esc(title)}&nbsp;&rarr;</a>${full ? `<div style="margin:4px 0 0;${F}font-size:12px;line-height:18px;color:${C.grey};">${esc(desc)}</div>` : ''}</td></tr></table></td>`;
+        const rows = [SERVICES.slice(0, 2), SERVICES.slice(2)].map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('');
+        const intro = full
+          ? `<p style="margin:0 0 16px;${F}font-size:13px;line-height:21px;color:${C.navy};"><b>${COMPANY}</b> adalah konsultan teknik ketenagalistrikan di Batam untuk kawasan industri, energi terbarukan, wilayah usaha, dan infrastruktur kelistrikan skala menengah hingga besar.</p>`
+          : '';
+        const adv = full
+          ? `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;margin:4px 0 6px;">${ADVANTAGES.map(([t, d]) => `<tr><td style="width:22px;padding:3px 0;vertical-align:top;${F}font-size:14px;line-height:20px;font-weight:bold;color:${C.crimson};">&#10003;</td><td style="padding:3px 0;${F}font-size:13px;line-height:20px;color:${C.navy};"><b>${t}</b> &mdash; ${d}</td></tr>`).join('')}</table>`
+          : '';
+        return `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;margin:6px 0 20px;background:${C.mist};border-radius:12px;"><tr><td style="padding:22px 18px 12px;">
+  ${heading(full ? 'Sekilas tentang Intekmultikon' : 'Layanan kami')}
+  ${intro}
+  <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;">${rows}</table>
+  ${adv}
+  <table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:10px 0 0;"><tr>${button(`${SITE}/tentang`, 'Profil Perusahaan', true)}${button(`${SITE}/proyek`, 'Portofolio Proyek', false)}</tr></table>
+</td></tr></table>`;
+      }
+
+      const blockHtml = (b) => {
+        if (b.p) return `<p style="${P}">${esc(b.p)}</p>`;
+        if (b.ol || b.ul) {
+          const items = b.ol || b.ul;
+          return `<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;margin:-4px 0 16px;">${items
+            .map(
+              (t, i) =>
+                `<tr><td style="width:26px;padding:3px 0;vertical-align:top;${F}font-size:13px;line-height:20px;font-weight:bold;color:${C.crimson};">${b.ol ? `${i + 1}.` : '&#9632;'}</td><td style="padding:3px 0;${F}font-size:14px;line-height:20px;color:${C.navy};">${esc(t)}</td></tr>`,
+            )
+            .join('')}</table>`;
+        }
+        if (b.kv) {
+          return `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;margin:-4px 0 18px;border:1px solid #D4DAEA;">${b.kv
+            .map(
+              ([k, v], i) =>
+                `<tr><td style="width:38%;padding:10px 14px;background:${C.mist};${i ? 'border-top:1px solid #D4DAEA;' : ''}${F}font-size:13px;line-height:20px;font-weight:bold;color:${C.navy};vertical-align:top;">${esc(k)}</td><td style="padding:10px 14px;${i ? 'border-top:1px solid #D4DAEA;' : ''}${F}font-size:14px;line-height:20px;color:${C.navy};">${esc(v)}</td></tr>`,
+            )
+            .join('')}</table>`;
+        }
+        if (b.company) return companyBox(b.company === 'full');
+        return '';
+      };
+
+      const blockText = (b) => {
+        if (b.p) return b.p;
+        if (b.ol) return b.ol.map((t, i) => `${i + 1}. ${t}`).join('\n');
+        if (b.ul) return b.ul.map((t) => `• ${t}`).join('\n');
+        if (b.kv) return b.kv.map(([k, v]) => `• ${k}: ${v}`).join('\n');
+        if (b.company)
+          return `Layanan kami:\n${SERVICES.map(([t, s]) => `• ${t} — ${SITE}/layanan/${s}`).join('\n')}\nProfil perusahaan: ${SITE}/tentang\nPortofolio proyek: ${SITE}/proyek`;
+        return '';
+      };
+
+      const emailHtml = (
+        t,
+      ) => `<table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;max-width:600px;width:100%;${F}color:${C.navy};">
+  <tr><td style="background:${C.navy};padding:16px 24px;">
+    <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;"><tr>
+      <td style="vertical-align:middle;"><a href="${SITE}" style="text-decoration:none;"><img src="${ASSETS}logo-putih.png" width="70" height="44" alt="Intekmultikon" style="display:block;border:0;width:70px;height:44px;" /></a></td>
+      <td align="right" style="vertical-align:middle;${F}font-size:11px;line-height:16px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#FFFFFF;">Konsultan Teknik<br />Ketenagalistrikan</td>
+    </tr></table>
+  </td></tr>
+  <tr><td style="font-size:0;line-height:0;"><img src="${ASSETS}banner.jpg" width="600" alt="Jaringan transmisi tenaga listrik" style="display:block;border:0;width:100%;max-width:600px;height:auto;" /></td></tr>
+  <tr><td style="padding:26px 24px 8px;background:#FFFFFF;">
+    ${t.blocks.map(blockHtml).join('\n    ')}
+    <p style="${P}margin:0 0 4px;">Hormat kami,</p>
+  </td></tr>
+</table>`;
+
+      const emailText = (t) => `${t.blocks.map(blockText).join('\n\n')}\n\nHormat kami,`;
+
       const templates = [
         {
           name: 'Balasan permintaan konsultasi',
           subject: 'Re: Permintaan Konsultasi – [Nama Proyek]',
-          body: `Yth. Bapak/Ibu [Nama Klien],
-
-Terima kasih telah menghubungi PT. Indoteknik Multi Konsultan (Intekmultikon). Permintaan konsultasi Anda untuk [nama atau jenis proyek] sudah kami terima.
-
-Agar kami dapat menyiapkan rekomendasi yang tepat, mohon kesediaan Bapak/Ibu melengkapi informasi berikut:
-1. Lokasi proyek
-2. Kapasitas atau beban yang direncanakan (kVA/MW)
-3. Tahap proyek saat ini (studi, perencanaan, konstruksi, atau operasi)
-4. Target jadwal
-5. Dokumen pendukung yang tersedia (single line diagram, layout, data beban)
-
-Kami juga terbuka untuk pertemuan daring atau kunjungan lapangan pada waktu yang Bapak/Ibu tentukan.
-
-Hormat kami,`,
+          blocks: [
+            { p: 'Yth. Bapak/Ibu [Nama Klien],' },
+            {
+              p: 'Terima kasih telah menghubungi PT. Indoteknik Multi Konsultan (Intekmultikon). Permintaan konsultasi Anda untuk [nama atau jenis proyek] sudah kami terima.',
+            },
+            {
+              p: 'Agar kami dapat menyiapkan rekomendasi yang tepat, mohon kesediaan Bapak/Ibu melengkapi informasi berikut:',
+            },
+            {
+              ol: [
+                'Lokasi proyek',
+                'Kapasitas atau beban yang direncanakan (kVA/MW)',
+                'Tahap proyek saat ini (studi, perencanaan, konstruksi, atau operasi)',
+                'Target jadwal',
+                'Dokumen pendukung yang tersedia (single line diagram, layout, data beban)',
+              ],
+            },
+            {
+              p: 'Kami juga terbuka untuk pertemuan daring atau kunjungan lapangan pada waktu yang Bapak/Ibu tentukan.',
+            },
+            { company: 'full' },
+          ],
         },
         {
           name: 'Penyampaian penawaran',
           subject: 'Penawaran Jasa [Nama Layanan] – [Nama Proyek]',
-          body: `Yth. Bapak/Ibu [Nama Klien],
-
-Menindaklanjuti diskusi kita pada [tanggal], bersama ini kami sampaikan penawaran jasa [nama layanan] untuk [nama proyek]. Dokumen penawaran lengkap terlampir.
-
-Ringkasan penawaran:
-• Ruang lingkup: [ringkasan ruang lingkup]
-• Jangka waktu pelaksanaan: [jumlah] minggu
-• Masa berlaku penawaran: 30 hari sejak tanggal email ini
-
-Apabila ada pertanyaan atau penyesuaian ruang lingkup, kami siap membahasnya lebih lanjut.
-
-Hormat kami,`,
+          blocks: [
+            { p: 'Yth. Bapak/Ibu [Nama Klien],' },
+            {
+              p: 'Menindaklanjuti diskusi kita pada [tanggal], bersama ini kami sampaikan penawaran jasa [nama layanan] untuk [nama proyek]. Dokumen penawaran lengkap terlampir.',
+            },
+            {
+              kv: [
+                ['Layanan', '[nama layanan]'],
+                ['Ruang lingkup', '[ringkasan ruang lingkup]'],
+                ['Jangka waktu', '[jumlah] minggu sejak kick-off'],
+                ['Masa berlaku', '30 hari sejak tanggal email ini'],
+              ],
+            },
+            { p: 'Apabila ada pertanyaan atau penyesuaian ruang lingkup, kami siap membahasnya lebih lanjut.' },
+            { company: 'full' },
+          ],
         },
         {
           name: 'Tindak lanjut',
           subject: 'Tindak Lanjut – [Penawaran/Diskusi] [Nama Proyek]',
-          body: `Yth. Bapak/Ibu [Nama Klien],
-
-Semoga Bapak/Ibu dalam keadaan baik. Kami ingin menindaklanjuti [penawaran/diskusi] yang kami sampaikan pada [tanggal] terkait [nama proyek].
-
-Apakah ada hal yang perlu kami jelaskan atau sesuaikan? Kami dengan senang hati menjadwalkan pertemuan singkat sesuai waktu Bapak/Ibu.
-
-Hormat kami,`,
+          blocks: [
+            { p: 'Yth. Bapak/Ibu [Nama Klien],' },
+            {
+              p: 'Semoga Bapak/Ibu dalam keadaan baik. Kami ingin menindaklanjuti [penawaran/diskusi] yang kami sampaikan pada [tanggal] terkait [nama proyek].',
+            },
+            {
+              p: 'Apakah ada hal yang perlu kami jelaskan atau sesuaikan? Kami dengan senang hati menjadwalkan pertemuan singkat sesuai waktu Bapak/Ibu.',
+            },
+            { company: 'compact' },
+          ],
         },
       ];
 
@@ -385,27 +507,21 @@ Hormat kami,`,
         wrap.className = 'template';
         wrap.innerHTML = `<h3>${i + 1}. ${esc(t.name)}</h3>
           <div class="subject">Subjek: ${esc(t.subject)}</div>
-          <div class="body">${esc(t.body)}</div>
+          <div class="preview email"></div>
           <div class="actions">
             <button type="button" class="secondary" data-copy="subject">Salin subjek</button>
-            <button type="button" data-copy="body">Salin isi</button>
+            <button type="button" data-copy="body">Salin isi email</button>
           </div>`;
-        const bodyEl = wrap.querySelector('.body');
+        const bodyEl = wrap.querySelector('.email');
+        bodyEl.innerHTML = emailHtml(t);
+        localFallback(bodyEl);
         wrap.querySelector('[data-copy="subject"]').addEventListener('click', async () => {
           await navigator.clipboard.writeText(t.subject);
           flash(`Subjek "${t.name}" disalin.`);
         });
         wrap.querySelector('[data-copy="body"]').addEventListener('click', async () => {
-          const html = t.body
-            .split('\n\n')
-            .map((p) => `<p style="margin:0 0 12px;">${esc(p).replace(/\n/g, '<br>')}</p>`)
-            .join('');
-          await copyRich(
-            `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:#21346E;">${html}</div>`,
-            t.body,
-            bodyEl,
-          );
-          flash(`Isi "${t.name}" disalin.`);
+          await copyRich(emailHtml(t), emailText(t), bodyEl);
+          flash(`Isi "${t.name}" disalin. Tempel di Gmail dengan Ctrl+V.`);
         });
         list.appendChild(wrap);
       });
