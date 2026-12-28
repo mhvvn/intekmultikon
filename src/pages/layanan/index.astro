@@ -34,7 +34,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
     />
     <div class="flex flex-col gap-6" data-reveal-stagger>
       {services.map((s) => (
-        <article class="grid overflow-hidden rounded-2xl bg-mist md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <article class="group relative grid overflow-hidden rounded-2xl bg-mist shadow-[0_4px_16px_-6px_rgba(33,52,110,0.18)] ring-1 ring-navy/5 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_22px_44px_-14px_rgba(33,52,110,0.4)] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <div class="flex flex-col gap-4 bg-navy px-[34px] py-9 text-white">
             <div class="flex items-center justify-between">
               <span class="text-[40px] leading-11 font-bold text-gold">{pad(s.order)}</span>
@@ -42,7 +42,12 @@ const pad = (n: number) => String(n).padStart(2, '0');
             </div>
             <h3 class="text-[26px] leading-[34px] font-semibold">{s.title}</h3>
             <p>{s.summary}</p>
-            <Button href={`/layanan/${s.slug}`} size="sm" class="mt-auto self-start px-6">
+            {/* Area tautan diperluas ke seluruh kartu (after:inset-0), jadi kartu bisa diklik di mana saja. */}
+            <Button
+              href={`/layanan/${s.slug}`}
+              size="sm"
+              class="mt-auto self-start px-6 group-hover:bg-crimson-dark after:absolute after:inset-0 after:rounded-2xl"
+            >
               Detail Layanan →
             </Button>
           </div>

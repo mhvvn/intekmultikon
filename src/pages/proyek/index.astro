@@ -16,9 +16,11 @@ const description =
   'Rekam jejak di kawasan industri, energi terbarukan, wilayah usaha, dan infrastruktur kelistrikan skala menengah hingga besar.';
 
 const chip =
-  'h-10 cursor-pointer rounded-full bg-white px-[18px] text-sm font-medium text-navy hover:bg-navy/10 aria-pressed:bg-navy aria-pressed:text-white';
-const select = 'h-10 cursor-pointer rounded-full bg-white px-4 text-sm font-medium text-navy';
-const label = 'text-[13px] font-semibold';
+  'h-11 cursor-pointer rounded-full bg-white px-[18px] text-sm font-medium text-navy ring-1 ring-navy/10 transition-colors hover:bg-navy/10 aria-pressed:bg-navy aria-pressed:text-white aria-pressed:ring-navy';
+// Panah dropdown: utilitas `select-chevron` di global.css, supaya sama di semua browser.
+const select =
+  'select-chevron h-11 w-full cursor-pointer appearance-none rounded-full bg-white pr-10 pl-4 text-sm font-medium text-navy ring-1 ring-navy/10 hover:ring-navy/30';
+const label = 'mb-2 block text-xs font-semibold tracking-[.6px] text-navy/70 uppercase';
 ---
 
 <BaseLayout title="Proyek" description={description} image={{ photo: 'substation', alt: '' }}>
@@ -39,23 +41,25 @@ const label = 'text-[13px] font-semibold';
 
     <form
       data-reveal
-      class="mb-9 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl bg-mist px-5 py-[18px]"
+      class="mb-9 grid gap-x-6 gap-y-5 rounded-2xl bg-mist p-5 shadow-[0_4px_16px_-8px_rgba(33,52,110,0.2)] ring-1 ring-navy/5 sm:grid-cols-2 sm:p-6 xl:grid-cols-[auto_repeat(3,minmax(0,1fr))] xl:items-end"
       aria-label="Filter proyek"
       data-project-filter
     >
-      <fieldset class="flex flex-wrap items-center gap-2">
-        <legend class:list={[label, 'float-left mr-1']}>TAHUN</legend>
-        <button type="button" class={chip} aria-pressed="true" data-year="">
-          Semua
-        </button>
-        {years.map((y) => (
-          <button type="button" class={chip} aria-pressed="false" data-year={y}>
-            {y}
+      <fieldset class="min-w-0 sm:col-span-2 xl:col-span-1">
+        <legend class={label}>Tahun</legend>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class={chip} aria-pressed="true" data-year="">
+            Semua
           </button>
-        ))}
+          {years.map((y) => (
+            <button type="button" class={chip} aria-pressed="false" data-year={y}>
+              {y}
+            </button>
+          ))}
+        </div>
       </fieldset>
-      <label class="flex items-center gap-2">
-        <span class={label}>LAYANAN</span>
+      <label class="min-w-0">
+        <span class={label}>Layanan</span>
         <select name="layanan" class={select}>
           <option value="">Semua layanan</option>
           {categories.map((c) => (
@@ -63,16 +67,16 @@ const label = 'text-[13px] font-semibold';
           ))}
         </select>
       </label>
-      <label class="flex items-center gap-2">
-        <span class={label}>STATUS</span>
+      <label class="min-w-0">
+        <span class={label}>Status</span>
         <select name="status" class={select}>
           <option value="">Semua status</option>
           <option value="selesai">Selesai</option>
           <option value="berjalan">Berjalan</option>
         </select>
       </label>
-      <label class="flex items-center gap-2">
-        <span class={label}>SUMBER</span>
+      <label class="min-w-0">
+        <span class={label}>Sumber</span>
         <select name="sumber" class={select}>
           <option value="">Perusahaan &amp; tim</option>
           <option value="perusahaan">Pengalaman perusahaan</option>
@@ -122,8 +126,26 @@ const label = 'text-[13px] font-semibold';
     };
     let year = '';
 
-    const apply = () => {
+    /**
+     * Setelah pengunjung memakai filter, kartu yang belum sempat dianimasikan (di luar layar)
+     * langsung ditampilkan dengan efek singkat, alih-alih menunggu animasi gulir 1 detik lebih.
+     */
+    const quickShow = (visible: HTMLElement[]) => {
+      document.documentElement.classList.remove('reveal');
+      visible.slice(0, 12).forEach((card, i) =>
+        card.animate(
+          [
+            { opacity: 0, transform: 'translateY(12px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration: 300, delay: i * 30, easing: 'ease-out', fill: 'backwards' },
+        ),
+      );
+    };
+
+    const apply = (fromUser = false) => {
       let shown = 0;
+      const visible: HTMLElement[] = [];
       for (const card of cards) {
         const match =
           (!year || card.dataset.year === year) &&
@@ -131,8 +153,12 @@ const label = 'text-[13px] font-semibold';
           (!selects.status.value || card.dataset.status === selects.status.value) &&
           (!selects.sumber.value || card.dataset.source === selects.sumber.value);
         card.hidden = !match;
-        if (match) shown++;
+        if (match) {
+          shown++;
+          visible.push(card);
+        }
       }
+      if (fromUser) quickShow(visible);
       if (count) count.textContent = String(shown);
       empty?.classList.toggle('hidden', shown > 0);
       yearButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.year === year)));
@@ -156,14 +182,14 @@ const label = 'text-[13px] font-semibold';
     yearButtons.forEach((b) =>
       b.addEventListener('click', () => {
         year = b.dataset.year ?? '';
-        apply();
+        apply(true);
       }),
     );
-    Object.values(selects).forEach((el) => el.addEventListener('change', apply));
+    Object.values(selects).forEach((el) => el.addEventListener('change', () => apply(true)));
     document.querySelector('[data-reset]')?.addEventListener('click', () => {
       year = '';
       Object.values(selects).forEach((el) => (el.value = ''));
-      apply();
+      apply(true);
     });
     form.addEventListener('submit', (e) => e.preventDefault());
     apply();
