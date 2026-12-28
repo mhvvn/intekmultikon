@@ -53,8 +53,8 @@ const hasStory = Boolean(p.background || p.scope?.length || p.result);
       style={`--n: ${meta.length}`}
     >
       {meta.map(([label, value]) => (
-        <div class="border-r border-b border-gold/60 px-6 py-[22px] md:border-b-0 md:last:border-r-0">
-          <dt class="text-xs font-semibold tracking-[.6px] text-gold uppercase">{label}</dt>
+        <div class="border-r border-b border-crimson/70 px-6 py-[22px] md:border-b-0 md:last:border-r-0">
+          <dt class="text-xs font-semibold tracking-[.6px] text-crimson-light uppercase">{label}</dt>
           <dd class="mt-1 font-semibold">{value}</dd>
         </div>
       ))}
@@ -101,7 +101,7 @@ const hasStory = Boolean(p.background || p.scope?.length || p.result);
                   Hasil
                 </h2>
                 <div class="rounded-2xl bg-navy p-7 text-white">
-                  <div class="mb-3 h-[3px] w-8 bg-gold" />
+                  <div class="mb-3 h-[3px] w-8 bg-crimson" />
                   <p class="text-[19px] leading-[30px] font-medium">{p.result}</p>
                 </div>
               </>
@@ -131,7 +131,7 @@ const hasStory = Boolean(p.background || p.scope?.length || p.result);
                   class="flex items-center justify-between rounded-[10px] bg-navy px-4 py-3.5 font-semibold text-white hover:bg-navy-dark"
                 >
                   {s.title}
-                  <span aria-hidden="true" class="text-gold">
+                  <span aria-hidden="true" class="text-crimson-light">
                     →
                   </span>
                 </a>

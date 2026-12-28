@@ -57,7 +57,7 @@ const faqJsonLd = s.faq?.length
         ) : null}
       </div>
       <aside class="rounded-2xl bg-navy px-7 py-[30px] text-white">
-        <div class="mb-3.5 h-[3px] w-8 bg-gold"></div>
+        <div class="mb-3.5 h-[3px] w-8 bg-crimson"></div>
         <h3 class="mb-[18px] text-xl leading-7 font-semibold">Ringkasan Layanan</h3>
         <dl class="grid gap-3.5">
           {[
@@ -68,7 +68,7 @@ const faqJsonLd = s.faq?.length
             .filter(([, v]) => v)
             .map(([label, value]) => (
               <div>
-                <dt class="text-[13px] font-semibold text-gold uppercase">{label}</dt>
+                <dt class="text-[13px] font-semibold text-crimson-light uppercase">{label}</dt>
                 <dd class="mt-0.5">{value}</dd>
               </div>
             ))}
@@ -113,8 +113,8 @@ const faqJsonLd = s.faq?.length
         <h2 class="heading-md mt-[18px] mb-10">Lima tahap menuju laporan final</h2>
         <ol class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]" data-reveal-stagger>
           {s.process.map((step, i) => (
-            <li class="border-t-[3px] border-gold pt-[18px]">
-              <div class="text-[13px] font-semibold text-gold">TAHAP {i + 1}</div>
+            <li class="border-t-[3px] border-crimson pt-[18px]">
+              <div class="text-[13px] font-semibold text-crimson-light">TAHAP {i + 1}</div>
               <div class="mt-1 mb-1.5 text-lg leading-[26px] font-semibold">{step.title}</div>
               <div class="text-sm leading-[22px]">{step.description}</div>
             </li>
@@ -169,7 +169,7 @@ const faqJsonLd = s.faq?.length
           class="flex items-center justify-between rounded-xl bg-navy px-6 py-[22px] font-semibold text-white hover:bg-navy-dark"
         >
           {o.title}
-          <span aria-hidden="true" class="text-gold">
+          <span aria-hidden="true" class="text-crimson-light">
             →
           </span>
         </a>

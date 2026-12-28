@@ -35,8 +35,8 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
         <a
           href={item.href}
           class:list={[
-            'box-border flex h-12 items-center border-b-2 text-white hover:border-gold',
-            isActive(item.href) ? 'border-gold font-bold' : 'border-transparent font-medium',
+            'box-border flex h-12 items-center border-b-2 text-white hover:border-crimson',
+            isActive(item.href) ? 'border-crimson font-bold' : 'border-transparent font-medium',
           ]}
           aria-current={isActive(item.href) ? 'page' : undefined}
         >
