@@ -23,7 +23,10 @@ if (root.classList.contains('reveal')) {
   // Kurva `ease` standar: mulai pelan, bergerak merata, berhenti halus. Kurva ease-out yang tajam
   // (mis. 0.22, 1, 0.36, 1) membuat elemen tampil 40% dalam 10% waktu pertama, sehingga terasa
   // meloncat dan patah-patah saat beberapa elemen muncul bergantian.
+  // Bila kelas `reveal` sudah dilepas (mis. setelah filter proyek dipakai), semua konten sudah
+  // terlihat; jangan animasikan ulang elemen yang baru masuk layar.
   const show = (el: Element, delay = 0) =>
+    root.classList.contains('reveal') &&
     animate(
       el,
       { opacity: [0, 1], transform: ['translateY(32px)', 'none'] },
@@ -31,7 +34,7 @@ if (root.classList.contains('reveal')) {
     );
 
   // Anak dari kelompok yang sama yang masuk layar dalam selang 150 ms dianggap satu gelombang
-  // dan diberi jeda berurutan (paling banyak 8 langkah, supaya kartu terakhir tidak menunggu lama).
+  // dan diberi jeda berurutan (paling banyak 5 langkah, supaya kartu terakhir tidak menunggu lama).
   const waves = new WeakMap<Element, { time: number; count: number }>();
   const staggerDelay = (group: HTMLElement) => {
     const step = Number(group.dataset.revealStagger) || 0.15;
@@ -42,7 +45,7 @@ if (root.classList.contains('reveal')) {
       return 0;
     }
     wave.time = now;
-    return Math.min(wave.count++, 8) * step;
+    return Math.min(wave.count++, 5) * step;
   };
 
   // Terpicu saat tepi atas elemen melewati 15% bagian bawah layar, supaya animasinya berlangsung

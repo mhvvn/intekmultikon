@@ -47,15 +47,6 @@ const isActive = (href: string) => (href === '/' ? path === '/' : path === href 
   </div>
 
   <div class="flex items-center gap-2 sm:gap-3.5">
-    {showArticles && (
-      <a
-        href="/artikel#cari"
-        aria-label="Cari artikel"
-        class="grid size-11 place-items-center rounded-full text-white hover:bg-white/10"
-      >
-        <Icon name="search" />
-      </a>
-    )}
     <a
       href="/kontak"
       class="hidden h-12 items-center rounded-full bg-crimson px-7 font-medium whitespace-nowrap text-white hover:bg-crimson-dark sm:inline-flex"
