@@ -9,6 +9,8 @@ import { serviceOptions } from '@/lib/contact';
 import { PUBLIC_TURNSTILE_SITE_KEY } from 'astro:env/client';
 
 const description = 'Ceritakan kebutuhan proyek Anda. Tim kami membalas dalam satu hari kerja.';
+const metaDescription =
+  'Konsultasi proyek ketenagalistrikan dengan Intekmultikon di Batam. Ceritakan kebutuhan Anda; tim kami membalas dalam satu hari kerja.';
 const field = 'flex flex-col gap-1.5 text-sm font-semibold';
 const input =
   'h-[50px] rounded-xl border-0 bg-white px-4 text-[15px] font-normal text-navy outline-offset-1 focus:outline-2 focus:outline-navy aria-invalid:outline-2 aria-invalid:outline-crimson';
@@ -35,7 +37,7 @@ const info = [
 ];
 ---
 
-<BaseLayout title="Kontak" description={description} image={{ photo: 'switchgear', alt: '' }}>
+<BaseLayout title="Kontak & Konsultasi Proyek" description={metaDescription} image={{ photo: 'switchgear', alt: '' }}>
   <PageHero
     slot="hero"
     image={{ photo: 'switchgear', alt: '', position: 'center 35%' }}

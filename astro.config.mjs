@@ -37,24 +37,46 @@ const sanityIntegrations = sanityProjectId
   : [];
 
 /**
- * Jumlah artikel terbit di Sanity, atau null bila tidak bisa dicek. Dipakai untuk sitemap:
- * selama belum ada artikel, /artikel hanya berisi "Artikel segera hadir" (noindex).
- * @returns {Promise<number | null>}
+ * Waktu ubah terakhir tiap halaman dari Sanity, untuk <lastmod> di sitemap, serta jumlah artikel
+ * terbit. Halaman yang datanya bukan dari Sanity tidak diberi lastmod (lebih baik kosong daripada
+ * tanggal yang keliru). Mengembalikan null bila Sanity tidak bisa dicek.
+ * @returns {Promise<{ articles: number, lastmod: Map<string, string> } | null>}
  */
-async function countPublishedArticles() {
-  if (!sanityProjectId) return 0; // artikel contoh hanya untuk pengembangan lokal
-  const query = 'count(*[_type == "article" && defined(publishedAt) && publishedAt <= now()])';
+async function fetchSanitySitemapData() {
+  if (!sanityProjectId) return { articles: 0, lastmod: new Map() }; // artikel contoh hanya untuk lokal
+  const query = `{
+    "articles": *[_type == "article" && defined(publishedAt) && publishedAt <= now()]{ "slug": slug.current, _updatedAt },
+    "projects": *[_type == "project" && defined(slug.current)]{ "slug": slug.current, _updatedAt },
+    "services": *[_type == "service" && defined(slug.current)]{ "slug": slug.current, _updatedAt }
+  }`;
   const url = `https://${sanityProjectId}.api.sanity.io/v2025-01-01/data/query/${sanityDataset}?query=${encodeURIComponent(query)}`;
   try {
     const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
     if (!res.ok) return null;
     const { result } = await res.json();
-    return typeof result === 'number' ? result : null;
+    /** @type {Map<string, string>} */
+    const lastmod = new Map();
+    /** @param {string} base @param {{ slug?: string, _updatedAt?: string }[]} docs */
+    const add = (base, docs) => {
+      let latest = '';
+      for (const d of docs ?? []) {
+        if (!d.slug || !d._updatedAt) continue;
+        lastmod.set(`${base}/${d.slug}`, d._updatedAt);
+        if (d._updatedAt > latest) latest = d._updatedAt;
+      }
+      if (latest) lastmod.set(base, latest);
+    };
+    add('/artikel', result.articles);
+    add('/proyek', result.projects);
+    add('/layanan', result.services);
+    return { articles: result.articles?.length ?? 0, lastmod };
   } catch {
     return null;
   }
 }
-const hideArticlesInSitemap = (await countPublishedArticles()) === 0;
+const sanitySitemap = await fetchSanitySitemapData();
+// Selama belum ada artikel terbit, /artikel hanya berisi "Artikel segera hadir" (noindex).
+const hideArticlesInSitemap = sanitySitemap?.articles === 0;
 
 /** @param {string} page */
 function sitemapFilter(page) {
@@ -62,6 +84,13 @@ function sitemapFilter(page) {
   if (path.startsWith('/admin')) return false;
   if (hideArticlesInSitemap && /^\/artikel(\/|$)/.test(path)) return false;
   return true;
+}
+
+/** @param {import('@astrojs/sitemap').SitemapItem} item */
+function sitemapSerialize(item) {
+  const path = new URL(item.url).pathname.replace(/\/$/, '') || '/';
+  const date = sanitySitemap?.lastmod.get(path);
+  return date ? { ...item, lastmod: date } : item;
 }
 
 export default defineConfig({
@@ -72,7 +101,7 @@ export default defineConfig({
   adapter: cloudflare({ imageService: 'compile' }),
   // Situs tidak memakai session; tanpa ini adapter membuat KV namespace yang tidak terpakai.
   session: false,
-  integrations: [sitemap({ filter: sitemapFilter }), ...sanityIntegrations],
+  integrations: [sitemap({ filter: sitemapFilter, serialize: sitemapSerialize }), ...sanityIntegrations],
   vite: {
     plugins: [tailwindcss()],
   },

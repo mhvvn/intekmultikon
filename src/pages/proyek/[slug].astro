@@ -9,6 +9,7 @@ import ShareButtons from '@/components/ShareButtons.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getProjects } from '@/lib/content';
 import { statusLabel } from '@/lib/format';
+import { projectDescription } from '@/lib/seo';
 import type { Project } from '@/lib/types';
 
 export const getStaticPaths = (async () => {
@@ -37,7 +38,7 @@ const meta = [
 const hasStory = Boolean(p.background || p.scope?.length || p.result);
 ---
 
-<BaseLayout title={p.title} description={p.summary} image={heroImage}>
+<BaseLayout title={p.title} description={projectDescription(p)} image={heroImage}>
   <PageHero
     slot="hero"
     image={heroImage}
