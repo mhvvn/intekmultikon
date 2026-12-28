@@ -58,7 +58,7 @@ src/
   data/                  → data contoh/cadangan + isi halaman Tentang (company.ts)
   config/site.ts         → nama, kontak, WhatsApp, media sosial, menu
   sanity/schemaTypes/    → struktur konten di panel admin
-  styles/global.css      → Tailwind + token warna (navy, crimson, gold, mist)
+  styles/global.css      → Tailwind + token warna (navy, crimson, crimson-light, mist)
   assets/                → foto & logo (dioptimasi otomatis ke WebP)
 public/                  → file apa adanya (favicon, _headers untuk header keamanan & cache)
 cloudflare.config.ts     → nama Worker, domain, binding D1 / email / rate limit
@@ -66,7 +66,7 @@ sanity.config.ts         → konfigurasi Studio
 tools/sanity-seed.ts     → pembuat file impor Sanity
 ```
 
-**Warna brand** dipakai lewat nama, bukan kode hex: `bg-navy`, `text-crimson`, `border-gold`, `bg-mist` (plus `navy-dark`, `crimson-dark` untuk hover). Ubah di `src/styles/global.css` bila brand berubah.
+**Warna brand** dipakai lewat nama, bukan kode hex: `bg-navy`, `text-crimson`, `bg-mist` (plus `navy-dark`, `crimson-dark` untuk hover). Untuk teks atau angka di atas latar navy pakai `text-crimson-light`, karena merah merek terlalu gelap di navy (kontras ±2:1). Ubah di `src/styles/global.css` bila brand berubah.
 
 ## Menyiapkan Sanity (sekali saja)
 

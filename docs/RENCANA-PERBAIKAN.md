@@ -51,7 +51,7 @@ Hasil audit keamanan, alur, dan performa per 21 Desember 2026. Centang item yang
 - [x] **Minimum TLS Version 1.2** di SSL/TLS → Edge Certificates.
 - [x] **Builds for Preview branches dimatikan**: build pratinjau gagal karena perintah deploy bawaannya tidak membaca `cloudflare.config.ts`, dan Preview URLs memang tidak aktif.
 - [x] **Redirect www → domain utama** lewat Redirect Rules (record `www` AAAA `100::` proxied) dan **Always Use HTTPS** aktif.
-- [ ] **Turnstile**: buat widget untuk `intekmultikon.com`, isi `PUBLIC_TURNSTILE_SITE_KEY` (build) dan `TURNSTILE_SECRET_KEY` (secret).
+- [x] **Turnstile**: widget `intekmultikon.com` aktif; `PUBLIC_TURNSTILE_SITE_KEY` (build) dan `TURNSTILE_SECRET_KEY` (secret) terpasang. Diuji 28 Des 2026: kiriman asli masuk email, kiriman tanpa token ditolak 403.
 - [x] **Aktifkan Sanity di produksi**: data contoh diimpor (artikel sebagai draf), CORS origins, build variables `PUBLIC_SANITY_*`; login `/admin` berhasil.
 - [ ] **Deploy hook**: hook Workers Builds dan webhook Sanity terpasang dan teruji (Publish memicu build). Tinggal secret GitHub `CLOUDFLARE_DEPLOY_HOOK_URL` untuk rebuild harian, belum dikonfirmasi.
 - [x] **Matikan project Vercel** setelah situs di Cloudflare berjalan normal.

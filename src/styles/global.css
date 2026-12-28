@@ -9,7 +9,8 @@
   --color-navy-dark: #18275a;
   --color-crimson: #c41e3a;
   --color-crimson-dark: #a3182f;
-  --color-gold: #c5a028;
+  /* Merah terang untuk teks/angka di atas navy: kontras 4,7:1 (merah merek hanya ±2:1 di navy). */
+  --color-crimson-light: #ff7a8f;
   --color-mist: #eef1f7;
 
   --text-body: 15px;
@@ -29,7 +30,9 @@
     @apply text-inherit no-underline transition-colors;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-gold;
+    /* Merah dengan halo putih: tetap terlihat di latar putih maupun navy. */
+    @apply outline-2 outline-offset-2 outline-crimson;
+    box-shadow: 0 0 0 2px #fff;
   }
   [hidden] {
     display: none !important;
@@ -151,7 +154,7 @@
     @apply my-[26px] rounded-[14px] bg-navy px-6 py-[22px] text-white;
   }
   .rich-text .callout-label {
-    @apply mb-1.5 text-[13px] font-bold tracking-[.5px] text-gold;
+    @apply mb-1.5 text-[13px] font-bold tracking-[.5px] text-crimson-light;
   }
   .rich-text .callout p {
     @apply text-base leading-[26px];

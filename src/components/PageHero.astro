@@ -28,12 +28,12 @@ const crumbs = [{ label: 'Beranda', href: '/' }, ...breadcrumbs];
         {crumbs.map((c, i) => (
           <li class="flex items-center gap-x-1.5">
             {i > 0 && (
-              <span aria-hidden="true" class="text-gold">
+              <span aria-hidden="true" class="text-crimson-light">
                 /
               </span>
             )}
             {c.href && i < crumbs.length - 1 ? (
-              <a href={c.href} class="underline hover:text-gold">
+              <a href={c.href} class="underline hover:text-crimson-light">
                 {c.label}
               </a>
             ) : (

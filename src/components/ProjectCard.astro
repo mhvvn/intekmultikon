@@ -18,7 +18,7 @@ interface Props {
 const { project: p, variant = 'grid' } = Astro.props;
 const href = `/proyek/${p.slug}`;
 const pill = 'rounded-full bg-white px-3 py-1 text-[12.5px] leading-[18px] font-semibold';
-const statusClass = p.status === 'berjalan' ? 'bg-gold text-navy' : 'bg-white text-navy';
+const statusClass = p.status === 'berjalan' ? 'bg-crimson text-white' : 'bg-white text-navy';
 ---
 
 {variant === 'feature' && (
@@ -39,7 +39,7 @@ const statusClass = p.status === 'berjalan' ? 'bg-gold text-navy' : 'bg-white te
           <span
             class:list={[
               'text-[56px] leading-[60px] font-bold tracking-[-1.5px]',
-              p.metric?.includes('MW') && 'text-gold',
+              p.metric?.includes('MW') && 'text-crimson-light',
             ]}
           >
             {p.metric ?? p.year}
