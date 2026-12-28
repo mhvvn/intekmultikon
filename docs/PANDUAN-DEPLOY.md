@@ -131,6 +131,8 @@ Cloudflare → domain → **DNS → Records → Add record**:
 
 (Atau pakai menu **Email → DMARC Management**, yang bisa membuatkan record ini.)
 
+> Biarkan `p=none` selama email dikirim lewat server Gmail (Bagian D). Email itu tidak lolos penyelarasan DMARC, jadi `p=quarantine` atau `p=reject` akan membuatnya masuk spam atau ditolak.
+
 ### B6. Sambungkan formulir kontak ke Gmail
 
 1. Cloudflare → **Workers & Pages** → `intekmultikon-web` → **Settings** → bagian paling atas **Runtime variables and secrets** → **Add variable**.
@@ -191,6 +193,53 @@ Site Key dibaca saat build, sehingga perubahan baru tampil setelah build berikut
 
 ---
 
+## Bagian D: Kirim email sebagai `@intekmultikon.com` dari Gmail
+
+Email Routing hanya menerima dan meneruskan. Untuk membalas atau mengirim email dengan alamat `@intekmultikon.com`, Gmail perusahaan (`intekmultikon7@gmail.com`) memakai fitur **Kirim email sebagai** dengan server SMTP Gmail. Cara ini gratis. Ulangi D1 dan D3 untuk setiap pengguna baru.
+
+### D1. Buat alamat di Email Routing
+
+1. **Email → Email Routing → Destination addresses**: pastikan `intekmultikon7@gmail.com` berstatus **Verified** (bila belum ada, tambahkan seperti B1).
+2. **Routing rules → Create address**: isi alamat baru, mis. `nama@intekmultikon.com`, Action **Send to an email**, tujuan `intekmultikon7@gmail.com`.
+
+### D2. Buat App Password Google (sekali saja)
+
+1. Di akun Google `intekmultikon7@gmail.com`, aktifkan **Verifikasi 2 Langkah**.
+2. Buka `myaccount.google.com/apppasswords`, buat sandi bernama `intekmultikon smtp`, lalu salin 16 karakternya. Sandi ini rahasia; simpan di pengelola sandi, jangan dikirim lewat chat atau email.
+
+### D3. Tambahkan alamat di Gmail
+
+1. Gmail → ⚙️ → **Lihat semua setelan → Akun dan Impor → Kirim email sebagai → Tambahkan alamat email lain**.
+2. Isi nama yang tampil dan alamat `nama@intekmultikon.com`. Biarkan **Perlakukan sebagai alias** tercentang.
+3. Server SMTP:
+
+| Kolom         | Isi                              |
+| ------------- | -------------------------------- |
+| Server SMTP   | `smtp.gmail.com`                 |
+| Port          | `587`                            |
+| Nama pengguna | `intekmultikon7@gmail.com`       |
+| Sandi         | App Password dari D2             |
+| Keamanan      | Koneksi aman menggunakan **TLS** |
+
+4. Gmail mengirim kode verifikasi ke `nama@intekmultikon.com`. Kode itu masuk ke Gmail yang sama lewat Email Routing; masukkan kodenya.
+5. Disarankan: di bagian yang sama, pilih **Balas dari alamat yang sama dengan tujuan pesan**.
+
+### D4. Perbarui SPF (sekali saja)
+
+**DNS → Records**: ubah record TXT SPF yang sudah ada (jangan menambah record SPF kedua) menjadi:
+
+```
+v=spf1 include:_spf.mx.cloudflare.net include:_spf.google.com ~all
+```
+
+### D5. Uji
+
+Kirim email dari alamat baru ke akun di luar Gmail (mis. Outlook atau Yahoo). Pastikan tidak masuk spam dan pengirimnya tampil sebagai `nama@intekmultikon.com`.
+
+> **Kapan pindah ke SMTP Cloudflare:** bila email keluar makin banyak atau pengguna bertambah, kirim lewat Cloudflare Email Service (`smtp.mx.cloudflare.net`, port `465` SSL, nama pengguna `api_token`, sandi = API token berizin _Email Sending: Edit_). Email jadi ditandatangani `intekmultikon.com` dan lolos DMARC. Syaratnya paket Workers Paid (USD 5/bulan, termasuk 3.000 email/bulan) dan domain di-onboard di **Email Service → Email Sending**. Paket gratis hanya bisa mengirim ke alamat terverifikasi.
+
+---
+
 ## Bila ada masalah
 
 | Gejala                                                                      | Penyebab dan solusi                                                                                                                                                                                                                                         |
@@ -204,6 +253,8 @@ Site Key dibaca saat build, sehingga perubahan baru tampil setelah build berikut
 | Email ke `info@` tidak diteruskan                                           | Pastikan record MX di B2 bertanda centang, tujuan berstatus Verified, dan uji dari akun lain (B4).                                                                                                                                                          |
 | Kotak Turnstile tidak muncul di `/kontak`                                   | `PUBLIC_TURNSTILE_SITE_KEY` harus di **Build** variables (bukan runtime), lalu build ulang (C2).                                                                                                                                                            |
 | Kotak Turnstile menampilkan error domain                                    | Hostname `intekmultikon.com` belum ditambahkan di widget (C1).                                                                                                                                                                                              |
+| Gmail menolak sandi SMTP di D3                                              | Pakai App Password (D2), bukan sandi akun Google. App Password hanya muncul bila Verifikasi 2 Langkah aktif.                                                                                                                                                |
+| Email dari alamat `@intekmultikon.com` masuk spam penerima                  | Pastikan SPF sudah diperbarui (D4) dan DMARC tetap `p=none`. Bila sering terjadi, pindah ke SMTP Cloudflare (catatan di D5).                                                                                                                                |
 | Setiap kiriman ditolak "Verifikasi keamanan gagal"                          | `TURNSTILE_SECRET_KEY` salah atau berasal dari widget lain. Log menampilkan `invalid-input-secret`. Salin ulang Secret Key dari widget yang sama dengan Site Key.                                                                                           |
 
 ---
