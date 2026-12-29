@@ -70,3 +70,18 @@ export const legal = [
   { title: 'Sertifikat Kompetensi Tenaga Ahli', number: '' },
   { title: 'Keanggotaan Asosiasi', number: '' },
 ];
+
+/**
+ * Nama klien di kotak "Dipercaya oleh" di Beranda. Hanya nama (teks), tanpa logo:
+ * logo klien baru dipasang setelah ada izin tertulis dari klien. Semua nama ini juga
+ * tercantum di portofolio. Kosongkan daftar ini untuk menyembunyikan barisnya.
+ */
+export const trustedBy = [
+  'PLN Batam',
+  'McDermott Indonesia',
+  'Caterpillar Industries Batam',
+  'Marubeni Global Indonesia',
+  'Vena Energi',
+  'Viasat',
+  'Dinas ESDM Provinsi Kepri',
+];
