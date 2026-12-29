@@ -1,6 +1,5 @@
 ---
 import Button from '@/components/Button.astro';
-import CheckList from '@/components/CheckList.astro';
 import CtaBanner from '@/components/CtaBanner.astro';
 import PageHero from '@/components/PageHero.astro';
 import SectionHeader from '@/components/SectionHeader.astro';
@@ -13,6 +12,8 @@ const services = await getServices();
 const description =
   'Empat layanan inti ketenagalistrikan, dari kajian awal hingga serah terima, berbasis standar PUIL, SNI, IEC, dan IEEE.';
 const pad = (n: number) => String(n).padStart(2, '0');
+// Jumlah butir ruang lingkup yang tampil di kartu; sisanya ada di halaman detail.
+const CHIPS = 3;
 ---
 
 <BaseLayout
@@ -28,47 +29,57 @@ const pad = (n: number) => String(n).padStart(2, '0');
     breadcrumbs={[{ label: 'Layanan' }]}
   />
 
-  <section class="wrap pt-[100px] pb-5">
+  <section class="wrap pt-20 pb-[90px]">
     <SectionHeader
-      eyebrow="Layanan Inti"
-      title="Solusi teknis yang menyeluruh untuk setiap tahap proyek"
-      text="Pilih layanan sesuai kebutuhan, atau gabungkan beberapa layanan dalam satu penugasan."
-      align="center"
-      class="mb-14"
-    />
-    <div class="flex flex-col gap-6" data-reveal-stagger>
-      {services.map((s) => (
-        <article class="group relative grid overflow-hidden rounded-2xl bg-mist shadow-[0_4px_16px_-6px_rgba(33,52,110,0.18)] ring-1 ring-navy/5 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_22px_44px_-14px_rgba(33,52,110,0.4)] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div class="flex flex-col gap-4 bg-navy px-[34px] py-9 text-white">
+      title="Pilih layanan sesuai tahap proyek, atau gabungkan dalam satu penugasan"
+      size="md"
+      class="mb-9 [&_h2]:max-w-[640px]"
+    >
+      <Button slot="action" href="/kontak" variant="navy" class="font-medium">
+        Konsultasi Gratis
+      </Button>
+    </SectionHeader>
+    <div class="grid gap-6 md:grid-cols-2" data-reveal-stagger>
+      {services.map((s) => {
+        const chips = s.scope.slice(0, CHIPS).map((i) => i.title);
+        const more = s.scope.length - chips.length;
+        return (
+          <article class="group relative flex flex-col gap-3.5 rounded-[18px] bg-white p-7 shadow-[0_4px_16px_-6px_rgba(33,52,110,0.18)] ring-1 ring-navy/10 transition-[translate,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_22px_44px_-14px_rgba(33,52,110,0.4)] sm:p-8">
             <div class="flex items-center justify-between">
-              <span class="text-[40px] leading-11 font-bold text-crimson-light">{pad(s.order)}</span>
-              <span class="rounded-full bg-crimson px-3 py-[5px] text-[13px] font-semibold">{s.tag}</span>
+              <span class="text-[32px] leading-10 font-bold text-crimson">{pad(s.order)}</span>
+              <span class="rounded-full bg-mist px-3 py-1 text-[13px] font-semibold">{s.tag}</span>
             </div>
-            <h3 class="text-[26px] leading-[34px] font-semibold">{s.title}</h3>
+            <h3 class="text-2xl leading-[30px] font-semibold">{s.title}</h3>
             <p>{s.summary}</p>
+            <ul class="flex flex-wrap gap-2" aria-label={`Ruang lingkup ${s.title}`}>
+              {chips.map((c) => (
+                <li class="rounded-lg bg-mist px-3 py-[5px] text-[13px] leading-5">{c}</li>
+              ))}
+              {more > 0 && (
+                <li class="rounded-lg px-1 py-[5px] text-[13px] leading-5 font-semibold text-crimson">
+                  +{more} lainnya
+                </li>
+              )}
+            </ul>
             {/* Area tautan diperluas ke seluruh kartu (after:inset-0), jadi kartu bisa diklik di mana saja. */}
             <Button
               href={`/layanan/${s.slug}`}
               size="sm"
-              class="mt-auto self-start px-6 group-hover:bg-crimson-dark after:absolute after:inset-0 after:rounded-2xl"
+              class="mt-auto self-start px-6 group-hover:bg-crimson-dark after:absolute after:inset-0 after:rounded-[18px]"
             >
-              Detail Layanan →
+              Lihat ruang lingkup →
             </Button>
-          </div>
-          <div class="px-[34px] py-9">
-            <div class="mb-4 text-[13px] font-semibold tracking-[.6px] uppercase">Ruang Lingkup</div>
-            <CheckList items={s.scope.map((i) => i.title)} columns={2} />
-          </div>
-        </article>
-      ))}
+          </article>
+        );
+      })}
     </div>
   </section>
 
-  <section class="mx-2.5 mt-20 rounded-[20px] bg-navy py-[90px] text-white">
+  <section id="alur-kerja" class="mx-2.5 scroll-mt-24 rounded-[20px] bg-navy py-[90px] text-white">
     <div class="wrap">
       <SectionHeader
         eyebrow="Alur Kerja"
-        title="Metodologi terstruktur dari kick-off hingga serah terima"
+        title="Lima tahap yang sama untuk setiap layanan"
         align="center"
         class="mb-14 [&_span]:font-semibold"
       />

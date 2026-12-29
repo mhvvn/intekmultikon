@@ -15,7 +15,10 @@ const rest = articles.filter((a) => a !== featured);
 // Jumlah kartu per halaman daftar. Kartu sesudahnya disembunyikan sejak dari server
 // supaya halaman tidak meloncat saat skrip penyaring mulai jalan.
 const PER_PAGE = 6;
-const picks = articles.slice(0, 4);
+// "Pilihan redaksi" baru berguna bila artikelnya cukup banyak; dengan sedikit artikel
+// isinya hanya mengulang artikel utama dan daftar di sebelahnya.
+const MIN_FOR_PICKS = 4;
+const picks = articles.length >= MIN_FOR_PICKS ? articles.slice(0, 4) : [];
 const categories = [...new Set([...articleCategories, ...articles.map((a) => a.category)])].filter((c) =>
   articles.some((a) => a.category === c),
 );
@@ -78,16 +81,22 @@ const tab =
             Cari
           </button>
         </form>
-        <div role="tablist" aria-label="Kategori artikel" class="no-scrollbar flex gap-2 overflow-x-auto sm:flex-wrap">
-          <button type="button" role="tab" class={tab} aria-selected="true" data-category="">
-            Semua
-          </button>
-          {categories.map((c) => (
-            <button type="button" role="tab" class={tab} aria-selected="false" data-category={c}>
-              {c}
+        {categories.length > 1 && (
+          <div
+            role="tablist"
+            aria-label="Kategori artikel"
+            class="no-scrollbar flex gap-2 overflow-x-auto sm:flex-wrap"
+          >
+            <button type="button" role="tab" class={tab} aria-selected="true" data-category="">
+              Semua
             </button>
-          ))}
-        </div>
+            {categories.map((c) => (
+              <button type="button" role="tab" class={tab} aria-selected="false" data-category={c}>
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
       </section>
 
       {featured && (
@@ -124,8 +133,10 @@ const tab =
       )}
 
       <section class="wrap pt-[60px] pb-[100px]">
-        <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div>
+        {/* Bila semua artikel sudah tampil sebagai artikel utama, kolom daftar disembunyikan
+            dan kotak samping berjajar mendatar di bawahnya. */}
+        <div class:list={['grid items-start gap-12', rest.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_340px]']}>
+          <div data-list-wrap hidden={rest.length === 0}>
             <h2 class="mb-6 text-[28px] leading-9 font-semibold" data-list-title hidden={rest.length === 0}>
               Artikel terbaru
             </h2>
@@ -150,23 +161,29 @@ const tab =
                 Tampilkan semua
               </button>
             </p>
-            <nav aria-label="Halaman artikel" class="mt-12 flex flex-wrap items-center gap-2" data-pagination></nav>
+            <nav
+              aria-label="Halaman artikel"
+              class="mt-12 flex flex-wrap items-center gap-2 empty:hidden"
+              data-pagination
+            ></nav>
           </div>
 
-          <aside class="flex flex-col gap-[22px]" data-reveal-stagger>
-            <div class="rounded-2xl bg-mist p-6">
-              <h3 class="mb-3.5 text-lg font-semibold">Pilihan redaksi</h3>
-              <ol class="grid gap-3.5">
-                {picks.map((a, i) => (
-                  <li class="flex gap-3.5">
-                    <span class="text-[22px] leading-[26px] font-bold text-crimson">{i + 1}</span>
-                    <a href={`/artikel/${a.slug}`} class="leading-[22px] font-medium hover:text-crimson">
-                      {a.title}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </div>
+          <aside class:list={['grid gap-[22px]', rest.length === 0 && 'md:grid-cols-2']} data-reveal-stagger>
+            {picks.length > 0 && (
+              <div class="rounded-2xl bg-mist p-6">
+                <h3 class="mb-3.5 text-lg font-semibold">Pilihan redaksi</h3>
+                <ol class="grid gap-3.5">
+                  {picks.map((a, i) => (
+                    <li class="flex gap-3.5">
+                      <span class="text-[22px] leading-[26px] font-bold text-crimson">{i + 1}</span>
+                      <a href={`/artikel/${a.slug}`} class="leading-[22px] font-medium hover:text-crimson">
+                        {a.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
             {tags.length > 0 && (
               <div class="rounded-2xl bg-mist p-6">
                 <h3 class="mb-3.5 text-lg font-semibold">Tag</h3>
@@ -217,6 +234,7 @@ const tab =
   const empty = document.querySelector<HTMLElement>('[data-empty]');
   const pager = document.querySelector<HTMLElement>('[data-pagination]');
   const listTitle = document.querySelector<HTMLElement>('[data-list-title]');
+  const listWrap = document.querySelector<HTMLElement>('[data-list-wrap]');
 
   let category = '';
   let query = '';
@@ -269,6 +287,7 @@ const tab =
     // jangan tampilkan judul "Artikel terbaru" maupun pesan "tidak ada yang cocok".
     const nothingElse = !filtering && matches.length === 0;
     empty?.classList.toggle('hidden', !filtering || matches.length > 0);
+    if (listWrap) listWrap.hidden = nothingElse;
     if (listTitle) {
       listTitle.hidden = nothingElse;
       listTitle.textContent = filtering ? `Hasil (${matches.length})` : 'Artikel terbaru';

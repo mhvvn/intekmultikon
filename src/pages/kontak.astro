@@ -46,7 +46,7 @@ const info = [
     breadcrumbs={[{ label: 'Kontak' }]}
   />
 
-  <section class="wrap pt-20 pb-[60px]">
+  <section class="wrap pt-20 pb-[100px]">
     <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" data-reveal-stagger>
       <form
         id="formulir"
@@ -253,20 +253,6 @@ const info = [
     </div>
   </section>
 
-  <section class="wrap pb-[100px]">
-    <div
-      class="flex flex-wrap items-center justify-between gap-5 rounded-[20px] bg-navy px-9 py-[34px] text-white"
-      data-reveal
-    >
-      <div>
-        <div class="text-2xl leading-8 font-semibold">Butuh respons cepat?</div>
-        <div>Chat langsung dengan tim kami lewat WhatsApp pada jam kerja.</div>
-      </div>
-      <Button href={whatsappUrl()} external class="h-[50px] px-7">
-        Konsultasi via WhatsApp
-      </Button>
-    </div>
-  </section>
   {PUBLIC_TURNSTILE_SITE_KEY && (
     <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   )}
