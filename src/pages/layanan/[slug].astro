@@ -21,6 +21,16 @@ const others = services.filter((o) => o.slug !== s.slug);
 const heroImage = s.heroImage ?? { photo: 'solar' as const, alt: '' };
 const pad = (n: number) => String(n).padStart(2, '0');
 
+const serviceJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.title,
+  serviceType: s.title,
+  description: s.heroDescription,
+  url: new URL(`/layanan/${s.slug}`, site.url).href,
+  provider: { '@id': `${site.url}/#organisasi` },
+  areaServed: { '@type': 'Country', name: 'Indonesia' },
+};
 const faqJsonLd = s.faq?.length
   ? {
       '@context': 'https://schema.org',
@@ -34,7 +44,7 @@ const faqJsonLd = s.faq?.length
   : undefined;
 ---
 
-<BaseLayout title={s.title} description={s.heroDescription} image={heroImage} jsonLd={faqJsonLd}>
+<BaseLayout title={s.title} description={s.heroDescription} image={heroImage} jsonLd={[serviceJsonLd, faqJsonLd]}>
   <PageHero
     slot="hero"
     image={{ ...heroImage, position: heroImage.position ?? 'center 35%' }}

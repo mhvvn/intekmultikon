@@ -1,5 +1,6 @@
 ---
 /** Kepala halaman dalam: foto latar, navigasi, breadcrumb, judul, dan deskripsi. */
+import { site } from '@/config/site';
 import type { SiteImage } from '@/lib/types';
 import Img from './Img.astro';
 import SiteNav from './SiteNav.astro';
@@ -16,8 +17,23 @@ interface Props {
 
 const { image, title, description, breadcrumbs, titleTag: Title = 'h1' } = Astro.props;
 const crumbs = [{ label: 'Beranda', href: '/' }, ...breadcrumbs];
+
+// Breadcrumb untuk mesin pencari: hanya sampai halaman ini (item tanpa tautan setelah halaman induk
+// diberi alamat halaman ini). Escape "<" seperti di BaseLayout.
+const pageUrl = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
+const breadcrumbJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: crumbs.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    item: c.href && i < crumbs.length - 1 ? new URL(c.href, site.url).href : pageUrl,
+  })),
+}).replace(/</g, '\\u003c');
 ---
 
+<script type="application/ld+json" set:html={breadcrumbJsonLd} />
 <header class="relative flex min-h-[440px] flex-col overflow-hidden bg-navy text-white">
   <Img image={image} alt="" class="absolute inset-0 size-full object-cover" eager />
   <div aria-hidden="true" class="absolute inset-0 bg-navy/66"></div>

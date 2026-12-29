@@ -16,7 +16,7 @@ interface Props {
   type?: 'website' | 'article';
   noindex?: boolean;
   /** Data terstruktur tambahan (JSON-LD) untuk halaman ini. */
-  jsonLd?: Record<string, unknown>;
+  jsonLd?: Record<string, unknown> | (Record<string, unknown> | undefined)[];
   /** Sembunyikan footer, mis. untuk halaman 404. */
   bare?: boolean;
   publishedTime?: string;
@@ -38,7 +38,7 @@ const {
 // Escape "<" supaya teks seperti "</script>" dari CMS tidak bisa keluar dari tag skrip.
 const toJsonLd = (data: Record<string, unknown>) => JSON.stringify(data).replace(/</g, '\\u003c');
 
-const fullTitle = title === site.name ? title : `${title} — ${site.name}`;
+const fullTitle = title === site.name ? title : `${title} | ${site.name}`;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', site.url).href;
 
 async function ogImageUrl(img?: SiteImage): Promise<string> {
@@ -49,14 +49,20 @@ async function ogImageUrl(img?: SiteImage): Promise<string> {
 }
 const ogImage = await ogImageUrl(image);
 
+// Satu @id dipakai halaman lain (layanan, artikel) untuk merujuk perusahaan yang sama.
+const organizationId = `${site.url}/#organisasi`;
+const sameAs = Object.values(site.social).filter(Boolean);
 const organization = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
+  '@id': organizationId,
   name: site.legalName,
   alternateName: site.name,
   url: site.url,
-  logo: new URL('/assets/logo/favicon.png', site.url).href,
+  logo: new URL('/assets/logo/logo.png', site.url).href,
+  image: ogImage,
   description: site.description,
+  slogan: site.tagline,
   telephone: site.contact.phoneDisplay,
   ...(site.contact.email ? { email: contactEmail() } : {}),
   address: {
@@ -66,8 +72,32 @@ const organization = {
     addressRegion: 'Kepulauan Riau',
     addressCountry: 'ID',
   },
-  areaServed: 'ID',
+  areaServed: { '@type': 'Country', name: 'Indonesia' },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    opens: '08:00',
+    closes: '17:00',
+  },
+  knowsAbout: ['Studi kelayakan energi', 'Sistem tenaga listrik', 'Energi terbarukan', 'SLO', 'Wilayah usaha'],
+  ...(sameAs.length ? { sameAs } : {}),
 };
+// Beranda: beri tahu mesin pencari nama situs dan bahasanya.
+const website =
+  Astro.url.pathname === '/'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: site.name,
+        alternateName: site.legalName,
+        url: site.url,
+        inLanguage: 'id-ID',
+        publisher: { '@id': organizationId },
+      }
+    : undefined;
+const extraJsonLd = [website, ...(Array.isArray(jsonLd) ? jsonLd : [jsonLd])].filter(
+  (d): d is Record<string, unknown> => Boolean(d),
+);
 ---
 
 <!doctype html>
@@ -108,7 +138,9 @@ const organization = {
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
 
     <script type="application/ld+json" set:html={toJsonLd(organization)} />
-    {jsonLd && <script type="application/ld+json" set:html={toJsonLd(jsonLd)} />}
+    {extraJsonLd.map((d) => (
+      <script type="application/ld+json" set:html={toJsonLd(d)} />
+    ))}
   </head>
   <body>
     <a

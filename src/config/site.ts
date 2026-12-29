@@ -10,8 +10,9 @@ export const site = {
   url: import.meta.env.SITE.replace(/\/+$/, ''),
   /** Domain utama. Situs hanya boleh diindeks mesin pencari bila dibuka di domain ini. */
   domain: 'intekmultikon.com',
+  /** Deskripsi meta bawaan (beranda). Maksimal ±155 karakter supaya tidak terpotong di Google. */
   description:
-    'PT. Indoteknik Multi Konsultan (Intekmultikon), konsultan teknik ketenagalistrikan di Batam: studi kelayakan energi, perencanaan sistem tenaga listrik, mitigasi, dan pengawasan konstruksi.',
+    'Konsultan teknik ketenagalistrikan di Batam: studi kelayakan energi, perencanaan sistem tenaga listrik, mitigasi, dan pengawasan konstruksi.',
   footerBlurb:
     'Konsultan teknik ketenagalistrikan yang terpercaya, inovatif, dan berdampak nyata bagi pembangunan infrastruktur energi dan kawasan industri di Indonesia.',
   locale: 'id_ID',

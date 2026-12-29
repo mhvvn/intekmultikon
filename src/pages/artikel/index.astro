@@ -21,14 +21,16 @@ const categories = [...new Set([...articleCategories, ...articles.map((a) => a.c
 );
 const tags = [...new Set(articles.flatMap((a) => a.tags))].sort();
 const description = 'Regulasi, energi terbarukan, sistem tenaga listrik, dan kabar terbaru dari tim Intekmultikon.';
+const metaDescription =
+  'Artikel teknik ketenagalistrikan dari tim Intekmultikon: regulasi, SLO, energi terbarukan, studi kelayakan, dan sistem tenaga listrik.';
 
 const tab =
   'h-[42px] cursor-pointer rounded-full bg-mist px-[18px] text-sm font-medium whitespace-nowrap text-navy hover:bg-navy/10 aria-selected:bg-navy aria-selected:text-white';
 ---
 
 <BaseLayout
-  title="Artikel"
-  description={description}
+  title="Artikel Teknik Ketenagalistrikan"
+  description={metaDescription}
   image={{ photo: 'solar', alt: '' }}
   noindex={articles.length === 0}
 >
@@ -124,7 +126,7 @@ const tab =
       <section class="wrap pt-[60px] pb-[100px]">
         <div class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div>
-            <h2 class="mb-6 text-[28px] leading-9 font-semibold" data-list-title>
+            <h2 class="mb-6 text-[28px] leading-9 font-semibold" data-list-title hidden={rest.length === 0}>
               Artikel terbaru
             </h2>
             <div
@@ -263,8 +265,14 @@ const tab =
     const visible = new Set(matches.slice((page - 1) * PER_PAGE, page * PER_PAGE));
     cards.forEach((c) => (c.hidden = !visible.has(c)));
 
-    empty?.classList.toggle('hidden', matches.length > 0);
-    if (listTitle) listTitle.textContent = filtering ? `Hasil (${matches.length})` : 'Artikel terbaru';
+    // Tanpa filter, daftar kosong berarti semua artikel sudah tampil sebagai artikel utama:
+    // jangan tampilkan judul "Artikel terbaru" maupun pesan "tidak ada yang cocok".
+    const nothingElse = !filtering && matches.length === 0;
+    empty?.classList.toggle('hidden', !filtering || matches.length > 0);
+    if (listTitle) {
+      listTitle.hidden = nothingElse;
+      listTitle.textContent = filtering ? `Hasil (${matches.length})` : 'Artikel terbaru';
+    }
     tabs.forEach((t) => t.setAttribute('aria-selected', String((t.dataset.category ?? '') === category)));
 
     if (pager) {

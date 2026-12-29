@@ -65,7 +65,7 @@ const marqueeCards = [
 const marqueeDuration = Math.round((loopCards.length * CARD_WIDTH) / 45);
 ---
 
-<BaseLayout title="Beranda" description={site.description}>
+<BaseLayout title="Konsultan Teknik Ketenagalistrikan di Batam" description={site.description}>
   <header slot="hero" class="relative flex min-h-[640px] flex-col overflow-hidden bg-navy text-white md:min-h-[820px]">
     <Img
       image={{ photo: 'tower', alt: 'Menara transmisi listrik', position: 'center 30%' }}
@@ -78,7 +78,10 @@ const marqueeDuration = Math.round((loopCards.length * CARD_WIDTH) / 45);
     <SiteNav />
     <div class="relative mt-auto px-[clamp(24px,5vw,70px)] pt-32 pb-16 md:pb-24">
       <div class="max-w-[880px]">
-        <h1 class="heading-xl uppercase">Engineering Solutions. Powering a Sustainable Future.</h1>
+        <h1 class="heading-xl uppercase">Konsultan Teknik Ketenagalistrikan di Batam</h1>
+        <p class="mt-4 text-[15px] font-bold tracking-[1.5px] text-crimson-light uppercase md:text-lg">
+          Engineering Solutions. Powering a Sustainable Future.
+        </p>
         <p class="mt-6 max-w-[620px] text-[17px] leading-7 text-white/90">
           Mendampingi proyek energi Anda dari studi kelayakan hingga pengawasan konstruksi, berbasis standar PUIL, SNI,
           IEC, dan IEEE.
@@ -243,9 +246,13 @@ const marqueeDuration = Math.round((loopCards.length * CARD_WIDTH) / 45);
           Lihat Semua
         </Button>
       </SectionHeader>
-      <div class="flex flex-wrap gap-5" data-reveal-stagger>
+      {/* Satu artikel: kartu melintang. Dua atau tiga: grid tiga kolom, kartu tidak melebar. */}
+      <div
+        class:list={['grid gap-x-5 gap-y-10', latestArticles.length > 1 && 'sm:grid-cols-2 lg:grid-cols-3']}
+        data-reveal-stagger
+      >
         {latestArticles.map((a) => (
-          <ArticleCard article={a} variant="home" />
+          <ArticleCard article={a} variant="home" wide={latestArticles.length === 1} />
         ))}
       </div>
     </section>

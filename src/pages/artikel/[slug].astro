@@ -42,7 +42,12 @@ const articleJsonLd = {
   datePublished: a.publishedAt,
   ...(a.updatedAt ? { dateModified: a.updatedAt } : {}),
   author: { '@type': a.author?.role ? 'Person' : 'Organization', name: a.author?.name ?? site.legalName },
-  publisher: { '@type': 'Organization', name: site.legalName },
+  publisher: {
+    '@type': 'Organization',
+    '@id': `${site.url}/#organisasi`,
+    name: site.legalName,
+    logo: { '@type': 'ImageObject', url: new URL('/assets/logo/logo.png', site.url).href },
+  },
   mainEntityOfPage: new URL(`/artikel/${a.slug}`, site.url).href,
 };
 ---

@@ -1,7 +1,7 @@
 ---
 /**
  * Kartu artikel.
- * - home: kartu di Beranda (tanggal lengkap)
+ * - home: kartu di Beranda (tanggal lengkap); `wide` bila hanya ada satu artikel
  * - grid: kartu daftar di halaman Artikel (dengan ringkasan, bisa difilter)
  * - related: kartu "Artikel terkait"
  */
@@ -14,17 +14,25 @@ interface Props {
   variant?: 'home' | 'grid' | 'related';
   /** Sembunyikan sejak awal, mis. kartu di luar halaman pertama daftar artikel. */
   hidden?: boolean;
+  /** Beranda dengan satu artikel: foto di kiri, teks di kanan, supaya foto tidak membentang selebar halaman. */
+  wide?: boolean;
 }
 
-const { article: a, variant = 'grid', hidden = false } = Astro.props;
+const { article: a, variant = 'grid', hidden = false, wide = false } = Astro.props;
 const href = `/artikel/${a.slug}`;
-const ratio = variant === 'home' ? 'aspect-[413/310]' : 'aspect-[16/10]';
+const ratio = variant === 'home' && !wide ? 'aspect-[413/310]' : 'aspect-[16/10]';
+// Lebar foto yang benar-benar tampil, supaya browser memilih ukuran yang tajam.
+const sizes = wide
+  ? '(min-width: 1360px) 620px, (min-width: 768px) 46vw, 100vw'
+  : variant === 'home'
+    ? '(min-width: 1360px) 413px, (min-width: 1024px) 31vw, (min-width: 640px) 46vw, 100vw'
+    : '(min-width: 1024px) 413px, 100vw';
 const searchText = [a.title, a.excerpt, a.category, ...a.tags].join(' ').toLowerCase();
 ---
 
 <a
   href={href}
-  class:list={['group block min-w-0', variant === 'home' && 'flex-[1_1_320px]']}
+  class:list={['group block min-w-0', wide && 'items-center gap-10 md:grid md:grid-cols-2']}
   data-article={variant === 'grid' ? '' : undefined}
   data-category={variant === 'grid' ? a.category : undefined}
   data-search={variant === 'grid' ? searchText : undefined}
@@ -35,14 +43,23 @@ const searchText = [a.title, a.excerpt, a.category, ...a.tags].join(' ').toLower
       image={a.coverImage}
       alt=""
       class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
-      sizes="(min-width: 1024px) 413px, 100vw"
+      sizes={sizes}
       widths={[480, 800, 1200]}
     />
     <span class="absolute top-4 left-4 rounded-full bg-white px-3 py-1 text-[12.5px] leading-[18px] font-semibold text-crimson">
       {a.category}
     </span>
   </div>
-  {variant === 'home' ? (
+  {variant === 'home' && wide ? (
+    <div class="mt-[22px] md:mt-0">
+      <div class="mb-2 text-sm">
+        {formatDateLong(a.publishedAt)} · {a.readingMinutes} menit baca
+      </div>
+      <h3 class="mb-3 text-[26px] leading-[34px] font-semibold tracking-[-.5px] group-hover:text-crimson">{a.title}</h3>
+      <p class="mb-5">{a.excerpt}</p>
+      <span class="text-base font-medium">Baca Selengkapnya →</span>
+    </div>
+  ) : variant === 'home' ? (
     <>
       <div class="mt-[22px] mb-2">{formatDateLong(a.publishedAt)}</div>
       <h3 class="mb-3 text-[17px] leading-[26px] font-semibold group-hover:text-crimson">{a.title}</h3>
