@@ -34,11 +34,11 @@ const breadcrumbJsonLd = JSON.stringify({
 ---
 
 <script type="application/ld+json" set:html={breadcrumbJsonLd} />
-<header class="relative flex min-h-[440px] flex-col overflow-hidden bg-navy text-white">
+<header class="relative flex min-h-[320px] flex-col overflow-hidden bg-navy text-white">
   <Img image={image} alt="" class="absolute inset-0 size-full object-cover" eager />
   <div aria-hidden="true" class="absolute inset-0 bg-navy/66"></div>
   <SiteNav />
-  <div class="relative mt-auto max-w-[900px] px-[clamp(24px,5vw,70px)] pt-10 pb-14">
+  <div class="relative mt-auto max-w-[900px] px-[clamp(24px,5vw,70px)] pt-8 pb-11">
     <nav aria-label="Breadcrumb" class="mb-[18px] text-sm">
       <ol class="flex flex-wrap items-center gap-x-1.5">
         {crumbs.map((c, i) => (
@@ -59,9 +59,7 @@ const breadcrumbJsonLd = JSON.stringify({
         ))}
       </ol>
     </nav>
-    <Title class="mb-3.5 text-[clamp(36px,5vw,60px)] leading-[1.1] font-semibold tracking-[-1.5px] uppercase">
-      {title}
-    </Title>
+    <Title class="mb-3 text-[clamp(34px,4.2vw,52px)] leading-[1.1] font-semibold tracking-[-1px]">{title}</Title>
     {description && <p class="max-w-[640px] text-base leading-[26px]">{description}</p>}
   </div>
 </header>

@@ -39,14 +39,15 @@ const sanityIntegrations = sanityProjectId
 /**
  * Waktu ubah terakhir tiap halaman dari Sanity, untuk <lastmod> di sitemap, serta jumlah artikel
  * terbit. Halaman yang datanya bukan dari Sanity tidak diberi lastmod (lebih baik kosong daripada
- * tanggal yang keliru). Mengembalikan null bila Sanity tidak bisa dicek.
- * @returns {Promise<{ articles: number, lastmod: Map<string, string> } | null>}
+ * tanggal yang keliru). Juga daftar proyek tanpa studi kasus: alamatnya hanya pengalihan ke /proyek,
+ * jadi tidak dimasukkan ke sitemap. Mengembalikan null bila Sanity tidak bisa dicek.
+ * @returns {Promise<{ articles: number, lastmod: Map<string, string>, thinProjects: Set<string> | null } | null>}
  */
 async function fetchSanitySitemapData() {
-  if (!sanityProjectId) return { articles: 0, lastmod: new Map() }; // artikel contoh hanya untuk lokal
+  if (!sanityProjectId) return { articles: 0, lastmod: new Map(), thinProjects: null }; // data contoh lokal
   const query = `{
     "articles": *[_type == "article" && defined(publishedAt) && publishedAt <= now()]{ "slug": slug.current, _updatedAt },
-    "projects": *[_type == "project" && defined(slug.current)]{ "slug": slug.current, _updatedAt },
+    "projects": *[_type == "project" && defined(slug.current)]{ "slug": slug.current, _updatedAt, background, result, "scopeCount": count(scope) },
     "services": *[_type == "service" && defined(slug.current)]{ "slug": slug.current, _updatedAt }
   }`;
   const url = `https://${sanityProjectId}.api.sanity.io/v2025-01-01/data/query/${sanityDataset}?query=${encodeURIComponent(query)}`;
@@ -69,7 +70,15 @@ async function fetchSanitySitemapData() {
     add('/artikel', result.articles);
     add('/proyek', result.projects);
     add('/layanan', result.services);
-    return { articles: result.articles?.length ?? 0, lastmod };
+    // Sama dengan hasCaseStudy() di src/lib/project.ts.
+    /** @type {{ slug?: string, background?: string, result?: string, scopeCount?: number }[]} */
+    const projects = result.projects ?? [];
+    const thinProjects = new Set(
+      projects
+        .filter((d) => d.slug && !(d.background?.trim() || d.scopeCount || d.result?.trim()))
+        .map((d) => /** @type {string} */ (d.slug)),
+    );
+    return { articles: result.articles?.length ?? 0, lastmod, thinProjects };
   } catch {
     return null;
   }
@@ -83,6 +92,12 @@ function sitemapFilter(page) {
   const path = new URL(page).pathname;
   if (path.startsWith('/admin')) return false;
   if (hideArticlesInSitemap && /^\/artikel(\/|$)/.test(path)) return false;
+  const project = path.match(/^\/proyek\/([^/]+)$/)?.[1];
+  if (project) {
+    // Sanity tidak bisa dicek: lewati semua halaman proyek daripada memasukkan halaman pengalihan.
+    if (!sanitySitemap) return false;
+    if (sanitySitemap.thinProjects?.has(project)) return false;
+  }
   return true;
 }
 

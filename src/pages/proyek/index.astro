@@ -6,8 +6,11 @@ import ProjectCard from '@/components/ProjectCard.astro';
 import SectionHeader from '@/components/SectionHeader.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getProjects, getServices } from '@/lib/content';
+import { hasCaseStudy } from '@/lib/project';
 
-const [projects, services] = await Promise.all([getProjects(), getServices()]);
+const [allProjects, services] = await Promise.all([getProjects(), getServices()]);
+// Studi kasus tampil paling atas (kartu lebar), lalu proyek lain sesuai urutan semula.
+const projects = [...allProjects.filter(hasCaseStudy), ...allProjects.filter((p) => !hasCaseStudy(p))];
 const years = [...new Set(projects.map((p) => p.year))].sort((a, b) => b - a);
 const categories = [...new Set([...services.map((s) => s.projectCategory), ...projects.map((p) => p.category)])].filter(
   Boolean,
