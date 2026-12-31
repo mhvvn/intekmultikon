@@ -12,3 +12,12 @@ export const formatDate = (iso: string) => medium.format(toDate(iso));
 export const formatDateShort = (iso: string) => short.format(toDate(iso)).replace('.', '');
 
 export const statusLabel = { selesai: 'Selesai', berjalan: 'Berjalan' } as const;
+
+/**
+ * Benar bila teks benar-benar terisi: bukan kosong dan bukan placeholder
+ * dalam kurung siku seperti "[Estimasi menunggu data perusahaan]".
+ */
+export const isFilled = (value?: string | null): value is string => {
+  const v = value?.trim() ?? '';
+  return v !== '' && !/^\[.*\]$/s.test(v);
+};

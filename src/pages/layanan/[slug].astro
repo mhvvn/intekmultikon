@@ -8,6 +8,7 @@ import ProjectCard from '@/components/ProjectCard.astro';
 import { site, whatsappUrl } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getProjectsForService, getServices } from '@/lib/content';
+import { isFilled } from '@/lib/format';
 import type { Service } from '@/lib/types';
 
 export const getStaticPaths = (async () => {
@@ -75,7 +76,7 @@ const faqJsonLd = s.faq?.length
             ['Acuan', s.references ?? site.standards.join(', ')],
             ['Durasi', s.duration],
           ]
-            .filter(([, v]) => v)
+            .filter(([, v]) => isFilled(v))
             .map(([label, value]) => (
               <div>
                 <dt class="text-[13px] font-semibold text-crimson-light uppercase">{label}</dt>
@@ -114,25 +115,13 @@ const faqJsonLd = s.faq?.length
         </div>
       ))}
     </div>
+    <p class="mt-6 text-[15px]" data-reveal>
+      Setiap penugasan mengikuti lima tahap kerja yang sama, dari kick-off hingga serah terima.{' '}
+      <a href="/layanan#alur-kerja" class="font-semibold text-crimson hover:underline">
+        Lihat alur kerja →
+      </a>
+    </p>
   </section>
-
-  {s.process?.length ? (
-    <section class="mx-2.5 mt-[70px] rounded-[20px] bg-navy py-20 text-white">
-      <div class="wrap">
-        <Eyebrow class="font-semibold">Alur Kerja</Eyebrow>
-        <h2 class="heading-md mt-[18px] mb-10">Lima tahap menuju laporan final</h2>
-        <ol class="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(200px,1fr))]" data-reveal-stagger>
-          {s.process.map((step, i) => (
-            <li class="border-t-[3px] border-crimson pt-[18px]">
-              <div class="text-[13px] font-semibold text-crimson-light">TAHAP {i + 1}</div>
-              <div class="mt-1 mb-1.5 text-lg leading-[26px] font-semibold">{step.title}</div>
-              <div class="text-sm leading-[22px]">{step.description}</div>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  ) : null}
 
   {related.length ? (
     <section class="wrap pt-[90px] pb-[30px]">

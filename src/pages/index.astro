@@ -10,7 +10,10 @@ import SectionHeader from '@/components/SectionHeader.astro';
 import SiteNav from '@/components/SiteNav.astro';
 import { site, whatsappUrl } from '@/config/site';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { trustedBy } from '@/data/company';
 import { getArticles, getProjects, getServices } from '@/lib/content';
+import { isFilled } from '@/lib/format';
+import { clientNames } from '@/lib/project';
 import type { PhotoKey } from '@/lib/types';
 
 const [services, projects, articles] = await Promise.all([getServices(), getProjects(), getArticles()]);
@@ -20,14 +23,22 @@ const featuredProjects = (
 const latestArticles = articles.slice(0, 3);
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Empat bidang di bawah "Tentang Kami". Teksnya bisa disesuaikan. */
+/** Angka di kotak bawah hero. Dihitung dari data, kecuali tahun berdiri (src/config/site.ts). */
+const stats = [
+  { value: String(projects.length), label: 'Proyek dalam portofolio' },
+  { value: String(clientNames(projects).length), label: 'Klien dari industri, energi, dan pemerintah' },
+  { value: String(services.length), label: 'Layanan inti, dari studi hingga pengawasan' },
+  ...(isFilled(site.foundedYear) ? [{ value: site.foundedYear, label: 'Tahun berdiri' }] : []),
+];
+const statCols = stats.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3';
+
+/** Empat bidang di samping "Tentang Kami". Teksnya bisa disesuaikan. */
 const sectors = [
   {
     photo: 'towerTall',
     alt: 'Menara transmisi',
     title: 'Transmisi & Distribusi',
     text: 'Kajian jaringan dan saluran tegangan menengah hingga tinggi.',
-    offset: true,
   },
   {
     photo: 'solar',
@@ -40,7 +51,6 @@ const sectors = [
     alt: 'Panel dan switchgear',
     title: 'Panel & Proteksi',
     text: 'Koordinasi proteksi dan pengujian peralatan listrik.',
-    offset: true,
   },
   {
     photo: 'substation',
@@ -49,7 +59,7 @@ const sectors = [
     text: 'Perencanaan dan pengawasan konstruksi gardu.',
     position: '45% 50%',
   },
-] satisfies { photo: PhotoKey; alt: string; title: string; text: string; offset?: boolean; position?: string }[];
+] satisfies { photo: PhotoKey; alt: string; title: string; text: string; position?: string }[];
 
 // Kartu layanan bergulir: kartu layanan + kartu konsultasi. Lebar per kartu 302px + jarak 20px.
 const CARD_WIDTH = 322;
@@ -76,7 +86,7 @@ const marqueeDuration = Math.round((loopCards.length * CARD_WIDTH) / 45);
     <div aria-hidden="true" class="absolute inset-0 bg-linear-to-r from-navy/90 via-navy/60 to-navy/15"></div>
     <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-48 bg-linear-to-t from-navy/70 to-transparent"></div>
     <SiteNav />
-    <div class="relative mt-auto px-[clamp(24px,5vw,70px)] pt-32 pb-16 md:pb-24">
+    <div class="relative mt-auto px-[clamp(24px,5vw,70px)] pt-32 pb-[110px] md:pb-[150px]">
       <div class="max-w-[880px]">
         <h1 class="heading-xl uppercase">Konsultan Teknik Ketenagalistrikan di Batam</h1>
         <p class="mt-4 text-[15px] font-bold tracking-[1.5px] text-crimson-light uppercase md:text-lg">
@@ -96,51 +106,74 @@ const marqueeDuration = Math.round((loopCards.length * CARD_WIDTH) / 45);
     </div>
   </header>
 
-  <!-- Tentang -->
-  <section class="wrap pt-[90px] pb-10 text-center" data-reveal-stagger>
-    <Eyebrow class="normal-case">Tentang Kami</Eyebrow>
-    <h2 class="heading-xl mx-auto mt-[22px] mb-[26px] max-w-[860px]">
-      Konsultan Keteknikan untuk Infrastruktur Energi Indonesia
-    </h2>
-    <p class="mx-auto mb-4 max-w-[850px]">
-      {site.legalName} ({site.name}) adalah perusahaan konsultan teknik ketenagalistrikan yang berbasis di Batam. Kami
-      mendampingi klien dari tahap studi kelayakan, perencanaan sistem tenaga listrik, mitigasi, hingga pengawasan
-      konstruksi untuk kawasan industri, fasilitas energi terbarukan, dan wilayah usaha ketenagalistrikan.
-    </p>
-    <ul class="mt-[26px] mb-[30px] flex flex-wrap justify-center gap-2.5" aria-label="Standar acuan">
-      {site.standards.map((s) => (
-        <li class="rounded-full bg-mist px-[18px] py-1.5 text-sm font-semibold">{s}</li>
-      ))}
-    </ul>
-    <Button href="/tentang" variant="navy" class="font-medium">
-      Selengkapnya →
-    </Button>
+  <!-- Angka dan klien: kotak putih yang menumpang di bawah hero. -->
+  <section class="wrap relative z-10 -mt-[70px] md:-mt-[90px]" aria-label="Sekilas Intekmultikon">
+    <div
+      class="rounded-[20px] bg-white px-6 py-7 shadow-[0_24px_60px_-24px_rgba(33,52,110,0.35)] ring-1 ring-navy/5 sm:px-10 sm:py-[34px]"
+      data-reveal
+    >
+      <dl class:list={['grid grid-cols-2 gap-x-6 gap-y-6 max-lg:[&>:last-child:nth-child(odd)]:col-span-2', statCols]}>
+        {stats.map((st) => (
+          <div class="flex flex-col-reverse justify-end border-l-[3px] border-crimson pl-4 sm:pl-[18px]">
+            <dt class="mt-1 text-sm leading-5 text-navy/75">{st.label}</dt>
+            <dd class="text-[32px] leading-none font-bold tracking-[-1px] sm:text-[40px]">{st.value}</dd>
+          </div>
+        ))}
+      </dl>
+      {trustedBy.length > 0 && (
+        <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 border-t border-navy/10 pt-6">
+          <h2 class="text-xs font-bold tracking-[1px] text-navy/70 uppercase">Dipercaya oleh</h2>
+          <ul class="flex flex-wrap gap-x-[30px] gap-y-2 text-[15px] font-bold text-navy/70 sm:text-base">
+            {trustedBy.map((name) => (
+              <li>{name}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
   </section>
 
-  <!-- Bidang keahlian: empat foto dengan keterangan. -->
-  <section class="wrap pt-[60px] pb-[100px]" aria-label="Bidang keahlian">
-    <ul class="flex flex-wrap items-start gap-5" data-reveal-stagger>
-      {sectors.map((f) => (
-        <li
-          class:list={[
-            'group relative aspect-[305/367] min-w-0 flex-[1_1_220px] overflow-hidden rounded-lg bg-navy',
-            f.offset && 'sm:mt-10',
-          ]}
-        >
-          <Img
-            image={{ photo: f.photo, alt: f.alt, position: f.position }}
-            class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
-            sizes="(min-width: 1280px) 305px, (min-width: 640px) 50vw, 100vw"
-          />
-          <div aria-hidden="true" class="absolute inset-0 bg-linear-to-t from-navy/90 via-navy/25 to-transparent"></div>
-          <div class="absolute inset-x-0 bottom-0 p-5 text-white">
-            <div aria-hidden="true" class="mb-3 h-[3px] w-8 bg-crimson"></div>
-            <h3 class="text-lg leading-6 font-semibold">{f.title}</h3>
-            <p class="mt-1 text-sm leading-5 text-white/85">{f.text}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
+  <!-- Tentang, berdampingan dengan empat bidang keahlian. -->
+  <section class="wrap pt-[100px] pb-[100px]">
+    <div class="grid items-center gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <div data-reveal>
+        <Eyebrow class="normal-case">Tentang Kami</Eyebrow>
+        <h2 class="heading-md mt-5 mb-[18px]">Konsultan keteknikan untuk infrastruktur energi Indonesia</h2>
+        <p class="mb-[22px]">
+          {site.legalName} ({site.name}) berbasis di Batam. Kami mendampingi klien dari studi kelayakan, perencanaan
+          sistem tenaga listrik, mitigasi, hingga pengawasan konstruksi untuk kawasan industri, energi terbarukan, dan
+          wilayah usaha ketenagalistrikan.
+        </p>
+        <ul class="mb-7 flex flex-wrap gap-2" aria-label="Standar acuan">
+          {site.standards.map((st) => (
+            <li class="rounded-full bg-mist px-4 py-1.5 text-sm font-semibold">{st}</li>
+          ))}
+        </ul>
+        <Button href="/tentang" variant="navy" class="font-medium">
+          Selengkapnya →
+        </Button>
+      </div>
+      <ul class="grid grid-cols-2 gap-3 sm:gap-4" aria-label="Bidang keahlian" data-reveal-stagger>
+        {sectors.map((f) => (
+          <li class="group relative aspect-[4/5] overflow-hidden rounded-xl bg-navy sm:aspect-[4/3]">
+            <Img
+              image={{ photo: f.photo, alt: f.alt, position: f.position }}
+              class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105"
+              sizes="(min-width: 1280px) 340px, 50vw"
+            />
+            <div
+              aria-hidden="true"
+              class="absolute inset-0 bg-linear-to-t from-navy/90 via-navy/30 to-transparent"
+            ></div>
+            <div class="absolute inset-x-0 bottom-0 p-3.5 text-white sm:p-[18px]">
+              <div aria-hidden="true" class="mb-2 h-[3px] w-6 bg-crimson"></div>
+              <h3 class="text-[15px] leading-5 font-semibold sm:text-base sm:leading-6">{f.title}</h3>
+              <p class="hidden text-[13px] leading-[19px] text-white/90 sm:block">{f.text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
   </section>
 
   <!-- Layanan -->
@@ -179,20 +212,21 @@ const marqueeDuration = Math.round((loopCards.length * CARD_WIDTH) / 45);
                 href={`/layanan/${card.service.slug}`}
                 class="group flex h-full flex-col overflow-hidden rounded-xl bg-white text-navy"
               >
-                <div class="flex h-[302px] flex-col justify-between p-[26px]">
+                <div class="flex min-h-[302px] flex-1 flex-col gap-4 p-[26px]">
                   <div class="flex justify-between">
                     <div class="grid size-14 place-items-center rounded-[14px] bg-crimson text-white">
                       <Icon name={card.service.icon} size={28} strokeWidth={1.7} />
                     </div>
                     <span class="text-[28px] leading-8 font-bold text-crimson">{pad(card.service.order)}</span>
                   </div>
-                  <ul class="text-[13.5px] leading-[22px]">
+                  <p class="line-clamp-6 text-[13.5px] leading-5">{card.service.summary}</p>
+                  <ul class="mt-auto border-t border-navy/10 pt-3 text-[13px] leading-[22px]">
                     {card.service.highlights.map((h) => (
                       <li>— {h}</li>
                     ))}
                   </ul>
                 </div>
-                <div class="flex min-h-[88px] flex-1 items-center bg-crimson px-6 py-4 text-base leading-[22px] font-semibold text-white group-hover:bg-crimson-dark">
+                <div class="flex min-h-[88px] items-center bg-crimson px-6 py-4 text-base leading-[22px] font-semibold text-white group-hover:bg-crimson-dark">
                   {card.service.title} ↗
                 </div>
               </a>
@@ -201,7 +235,7 @@ const marqueeDuration = Math.round((loopCards.length * CARD_WIDTH) / 45);
                 href="/kontak"
                 class="group relative flex h-full flex-col overflow-hidden rounded-xl bg-navy text-white"
               >
-                <div class="relative flex h-[302px] flex-col justify-between p-[26px]">
+                <div class="relative flex min-h-[302px] flex-1 flex-col justify-between p-[26px]">
                   <Img
                     image={{ photo: 'towerTall', alt: '' }}
                     class="absolute inset-0 size-full object-cover"
@@ -213,7 +247,7 @@ const marqueeDuration = Math.round((loopCards.length * CARD_WIDTH) / 45);
                     Butuh layanan khusus untuk proyek Anda?
                   </span>
                 </div>
-                <div class="relative flex min-h-[88px] flex-1 items-center bg-crimson px-6 py-4 text-base leading-[22px] font-semibold group-hover:bg-crimson-dark">
+                <div class="relative flex min-h-[88px] items-center bg-crimson px-6 py-4 text-base leading-[22px] font-semibold group-hover:bg-crimson-dark">
                   Diskusikan dengan tim ahli ↗
                 </div>
               </a>

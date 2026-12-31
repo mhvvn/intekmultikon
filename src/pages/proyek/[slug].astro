@@ -9,18 +9,26 @@ import ShareButtons from '@/components/ShareButtons.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getProjects } from '@/lib/content';
 import { statusLabel } from '@/lib/format';
+import { hasCaseStudy, projectHref } from '@/lib/project';
 import { projectDescription } from '@/lib/seo';
 import type { Project } from '@/lib/types';
 
+// Semua proyek tetap dibuatkan alamat, tetapi hanya proyek dengan studi kasus yang menjadi halaman.
+// Proyek lain dialihkan ke kartunya di /proyek (isinya sama), supaya tidak ada halaman tipis yang diindeks.
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
-  return projects.map((project, i) => ({
-    params: { slug: project.slug },
-    props: { project, prev: projects[i - 1], next: projects[i + 1] },
-  }));
+  const stories = projects.filter(hasCaseStudy);
+  return projects.map((project) => {
+    const i = stories.indexOf(project);
+    return {
+      params: { slug: project.slug },
+      props: { project, prev: i > 0 ? stories[i - 1] : undefined, next: i >= 0 ? stories[i + 1] : undefined },
+    };
+  });
 }) satisfies GetStaticPaths;
 
 const { project: p, prev, next } = Astro.props as { project: Project; prev?: Project; next?: Project };
+if (!hasCaseStudy(p)) return Astro.redirect(projectHref(p), 301);
 const projects = await getProjects();
 const others = projects
   .filter((o) => o.slug !== p.slug)
@@ -35,7 +43,6 @@ const meta = [
   ['Lokasi', p.location],
   ['Status', statusLabel[p.status]],
 ].filter((m): m is [string, string] => Boolean(m[1]));
-const hasStory = Boolean(p.background || p.scope?.length || p.result);
 ---
 
 <BaseLayout title={p.title} description={projectDescription(p)} image={heroImage}>
@@ -66,57 +73,43 @@ const hasStory = Boolean(p.background || p.scope?.length || p.result);
     <div class="grid items-start gap-14 lg:grid-cols-[minmax(0,1fr)_360px]" data-reveal-stagger>
       <article>
         {p.draftNote && <p class="mb-7 border-l-[3px] border-crimson bg-mist px-4 py-3 text-sm">{p.draftNote}</p>}
-        {hasStory ? (
-          <>
-            {p.background && (
-              <>
-                <h2 class="mb-3.5 text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
-                  Latar belakang
-                </h2>
-                <p class="mb-8">{p.background}</p>
-              </>
-            )}
-            {p.scope?.length ? (
-              <>
-                <h2 class="mb-3.5 text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
-                  Lingkup pekerjaan
-                </h2>
-                <CheckList items={p.scope} class="mb-8" />
-              </>
-            ) : null}
-            {p.gallery?.length ? (
-              <div class="mb-8 grid grid-cols-2 gap-4">
-                {p.gallery.map((img) => (
-                  <Img
-                    image={img}
-                    class="block aspect-[4/3] w-full rounded-xl object-cover"
-                    sizes="(min-width: 1024px) 400px, 50vw"
-                    widths={[400, 800]}
-                  />
-                ))}
-              </div>
-            ) : null}
-            {p.result && (
-              <>
-                <h2 class="mb-3.5 text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
-                  Hasil
-                </h2>
-                <div class="rounded-2xl bg-navy p-7 text-white">
-                  <div class="mb-3 h-[3px] w-8 bg-crimson" />
-                  <p class="text-[19px] leading-[30px] font-medium">{p.result}</p>
-                </div>
-              </>
-            )}
-          </>
-        ) : (
+        {p.background && (
           <>
             <h2 class="mb-3.5 text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
-              Ringkasan
+              Latar belakang
             </h2>
-            <p class="mb-4">{p.summary}</p>
-            <p class="border-l-[3px] border-crimson bg-mist px-4 py-3 text-sm">
-              Studi kasus lengkap proyek ini sedang disiapkan.
-            </p>
+            <p class="mb-8">{p.background}</p>
+          </>
+        )}
+        {p.scope?.length ? (
+          <>
+            <h2 class="mb-3.5 text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
+              Lingkup pekerjaan
+            </h2>
+            <CheckList items={p.scope} class="mb-8" />
+          </>
+        ) : null}
+        {p.gallery?.length ? (
+          <div class="mb-8 grid grid-cols-2 gap-4">
+            {p.gallery.map((img) => (
+              <Img
+                image={img}
+                class="block aspect-[4/3] w-full rounded-xl object-cover"
+                sizes="(min-width: 1024px) 400px, 50vw"
+                widths={[400, 800]}
+              />
+            ))}
+          </div>
+        ) : null}
+        {p.result && (
+          <>
+            <h2 class="mb-3.5 text-[30px] leading-[38px] font-semibold tracking-[-.8px] md:text-[34px] md:leading-[42px]">
+              Hasil
+            </h2>
+            <div class="rounded-2xl bg-navy p-7 text-white">
+              <div class="mb-3 h-[3px] w-8 bg-crimson" />
+              <p class="text-[19px] leading-[30px] font-medium">{p.result}</p>
+            </div>
           </>
         )}
       </article>
@@ -153,24 +146,26 @@ const hasStory = Boolean(p.background || p.scope?.length || p.result);
   </section>
 
   <section class="wrap pt-[30px] pb-[100px]">
-    <nav
-      aria-label="Proyek sebelumnya dan berikutnya"
-      data-reveal
-      class="mb-[60px] flex flex-wrap items-center justify-between gap-4 border-y-2 border-mist py-5"
-    >
-      {prev ? (
-        <a href={`/proyek/${prev.slug}`} class="font-medium hover:text-crimson">
-          ← {prev.title}
-        </a>
-      ) : (
-        <span />
-      )}
-      {next && (
-        <a href={`/proyek/${next.slug}`} class="font-medium hover:text-crimson">
-          {next.title} →
-        </a>
-      )}
-    </nav>
+    {(prev || next) && (
+      <nav
+        aria-label="Proyek sebelumnya dan berikutnya"
+        data-reveal
+        class="mb-[60px] flex flex-wrap items-center justify-between gap-4 border-y-2 border-mist py-5"
+      >
+        {prev ? (
+          <a href={`/proyek/${prev.slug}`} class="font-medium hover:text-crimson">
+            ← {prev.title}
+          </a>
+        ) : (
+          <span />
+        )}
+        {next && (
+          <a href={`/proyek/${next.slug}`} class="font-medium hover:text-crimson">
+            {next.title} →
+          </a>
+        )}
+      </nav>
+    )}
     <h2 class="heading-md mb-7">Proyek lainnya</h2>
     <div class="grid gap-5 [grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))]" data-reveal-stagger>
       {others.map((o) => (

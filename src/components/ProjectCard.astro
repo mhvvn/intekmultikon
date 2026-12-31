@@ -2,11 +2,13 @@
 /**
  * Kartu proyek.
  * - feature: kartu besar di Beranda (angka/foto, tahun · klien, judul)
- * - grid: kartu daftar di halaman Proyek
- * - compact: kartu "Proyek lainnya" di detail proyek
+ * - grid: kartu di halaman Proyek. Proyek dengan studi kasus tampil lebar dan menuju halamannya;
+ *   proyek lain memuat semua infonya di kartu (tanpa halaman detail) dan bisa dituju lewat /proyek#slug.
+ * - compact: kartu "Proyek lainnya" di halaman studi kasus
  * - tile: kartu ringkas "Proyek terkait" di detail layanan
  */
 import { statusLabel } from '@/lib/format';
+import { hasCaseStudy, projectHref } from '@/lib/project';
 import type { Project } from '@/lib/types';
 import Img from './Img.astro';
 
@@ -16,9 +18,21 @@ interface Props {
 }
 
 const { project: p, variant = 'grid' } = Astro.props;
-const href = `/proyek/${p.slug}`;
+const story = hasCaseStudy(p);
+const href = projectHref(p);
+const linkLabel = story ? 'Baca studi kasus →' : 'Lihat di portofolio →';
 const pill = 'rounded-full bg-white px-3 py-1 text-[12.5px] leading-[18px] font-semibold';
 const statusClass = p.status === 'berjalan' ? 'bg-crimson text-white' : 'bg-white text-navy';
+const statusDot = p.status === 'berjalan' ? 'text-[#b4570b]' : 'text-[#1c7c4a]';
+const filterData = {
+  'data-project': '',
+  'data-year': p.year,
+  'data-category': p.category,
+  'data-status': p.status,
+  'data-source': p.source,
+};
+const storyImage = p.cardImage ?? p.heroImage ?? { photo: 'tower' as const, alt: '' };
+const service = p.services?.[0];
 ---
 
 {variant === 'feature' && (
@@ -54,34 +68,70 @@ const statusClass = p.status === 'berjalan' ? 'bg-crimson text-white' : 'bg-whit
       {p.year} · {p.client}
     </div>
     <h3 class="mb-3 text-[17px] leading-[26px] font-semibold group-hover:text-crimson">{p.title}</h3>
-    <span class="text-base font-medium">Lihat Detail →</span>
+    <span class="text-base font-medium">{linkLabel}</span>
   </a>
 )}
 
-{variant === 'grid' && (
+{variant === 'grid' && story && (
   <a
     href={href}
-    class="group flex flex-col overflow-hidden rounded-xl bg-mist transition-shadow hover:shadow-lg"
-    data-project
-    data-year={p.year}
-    data-category={p.category}
-    data-status={p.status}
-    data-source={p.source}
+    id={p.slug}
+    class="group grid scroll-mt-28 overflow-hidden rounded-2xl bg-navy col-span-full text-white md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
+    {...filterData}
   >
-    <div class="flex flex-col gap-[22px] bg-navy px-[18px] pt-4 pb-[18px] text-white">
-      <div class="flex justify-between gap-2">
-        <span class:list={[pill, 'text-crimson']}>{p.category}</span>
-        <span class:list={[pill, 'text-xs', statusClass]}>{statusLabel[p.status]}</span>
-      </div>
-      <span class="text-4xl leading-10 font-bold tracking-[-1px]">{p.year}</span>
+    <div class="relative aspect-[16/10] md:aspect-auto md:min-h-[300px]">
+      <Img
+        image={storyImage}
+        class="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-105"
+        sizes="(min-width: 1360px) 530px, (min-width: 768px) 42vw, 100vw"
+      />
     </div>
-    <div class="flex flex-1 flex-col px-5 pt-5 pb-[22px]">
-      <div class="mb-1.5 text-[13px]">{p.client}</div>
-      <h3 class="mb-2 text-[17px] leading-[25px] font-semibold group-hover:text-crimson">{p.title}</h3>
-      <p class="mb-3.5 text-sm leading-[22px]">{p.summary}</p>
-      <span class="mt-auto font-medium">Lihat Detail →</span>
+    <div class="flex flex-col justify-center gap-3 p-7 md:px-11 md:py-10">
+      <div class="flex flex-wrap gap-2">
+        <span class="rounded-full bg-crimson px-3 py-1 text-xs font-bold tracking-[.5px]">STUDI KASUS</span>
+        <span class:list={[pill, 'text-crimson']}>{p.category}</span>
+      </div>
+      <h3 class="text-[26px] leading-[34px] font-semibold tracking-[-.5px] md:text-[30px] md:leading-[38px]">
+        {p.title}
+      </h3>
+      <div class="text-sm font-semibold text-crimson-light">
+        {p.year} · {p.client} · {statusLabel[p.status]}
+      </div>
+      <p class="text-white/90">{p.summary}</p>
+      <span class="mt-2 self-start rounded-full bg-crimson px-6 py-3 text-[15px] font-semibold transition-colors group-hover:bg-crimson-dark">
+        Baca studi kasus →
+      </span>
     </div>
   </a>
+)}
+
+{variant === 'grid' && !story && (
+  <article
+    id={p.slug}
+    class="flex scroll-mt-28 flex-col gap-2.5 rounded-2xl bg-white p-6 ring-1 ring-navy/10 transition-shadow target:ring-2 target:ring-crimson"
+    {...filterData}
+  >
+    <div class="flex items-start justify-between gap-2">
+      <span class="rounded-full bg-mist px-3 py-1 text-[12.5px] leading-[18px] font-semibold text-crimson">
+        {p.category}
+      </span>
+      <span class:list={['text-xs font-semibold whitespace-nowrap', statusDot]}>● {statusLabel[p.status]}</span>
+    </div>
+    <h3 class="mt-1 text-lg leading-[26px] font-semibold">{p.title}</h3>
+    <div class="text-[13px] text-navy/70">
+      {p.year} · {p.client}
+      {p.location && ` · ${p.location}`}
+    </div>
+    <p class="text-sm leading-[22px]">{p.summary}</p>
+    {service && (
+      <a
+        href={`/layanan/${service.slug}`}
+        class="mt-auto border-t border-navy/10 pt-3 text-[13px] font-semibold hover:text-crimson"
+      >
+        Layanan: {service.title} →
+      </a>
+    )}
+  </article>
 )}
 
 {variant === 'compact' && (
@@ -93,7 +143,7 @@ const statusClass = p.status === 'berjalan' ? 'bg-crimson text-white' : 'bg-whit
     <div class="px-5 pt-[18px] pb-[22px]">
       <div class="text-[13px]">{p.client}</div>
       <h3 class="mt-1 mb-2.5 text-[17px] leading-[25px] font-semibold group-hover:text-crimson">{p.title}</h3>
-      <span class="font-medium">Lihat Detail →</span>
+      <span class="font-medium">{linkLabel}</span>
     </div>
   </a>
 )}
@@ -110,6 +160,6 @@ const statusClass = p.status === 'berjalan' ? 'bg-crimson text-white' : 'bg-whit
     </div>
     <h3 class="mb-2 text-[17px] leading-[26px] font-semibold group-hover:text-crimson">{p.title}</h3>
     <p class="mb-3.5 text-sm leading-[22px]">{p.summary}</p>
-    <span class="font-medium">Lihat Detail →</span>
+    <span class="font-medium">{linkLabel}</span>
   </a>
 )}

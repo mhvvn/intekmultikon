@@ -16,6 +16,11 @@ export const site = {
   footerBlurb:
     'Konsultan teknik ketenagalistrikan yang terpercaya, inovatif, dan berdampak nyata bagi pembangunan infrastruktur energi dan kawasan industri di Indonesia.',
   locale: 'id_ID',
+  /**
+   * Tahun berdiri, mis. '2019'. Tampil sebagai angka di Beranda bila sudah diisi.
+   * TODO: isi dengan tahun berdiri resmi (lihat akta pendirian).
+   */
+  foundedYear: '',
 
   contact: {
     // Diteruskan ke Gmail perusahaan lewat Cloudflare Email Routing.
